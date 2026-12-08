@@ -1,5 +1,10 @@
 node_modules
-.next
+.vercel
+.tanstack
+.grok
+screenshots
+artifacts
+attachments
+*.log
 .env
 .env.local
-*.log
