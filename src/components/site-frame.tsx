@@ -9,9 +9,12 @@ export function Masthead({ compact = false }: { compact?: boolean }) {
           <span className="text-lg font-extrabold tracking-tight">EDITALEXATO</span>
         </Link>
         {!compact && (
-          <p className="hidden text-xs font-medium tracking-wide text-muted uppercase sm:block">
-            Material para o seu edital
-          </p>
+          <a
+            href="#vitrine"
+            className="inline-flex min-h-11 items-center bg-ink px-4 text-xs font-extrabold tracking-wide text-paper uppercase transition-colors duration-200 hover:bg-accent"
+          >
+            Ver apostilas
+          </a>
         )}
       </div>
     </header>
