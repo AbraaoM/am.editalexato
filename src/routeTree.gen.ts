@@ -10,11 +10,30 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as InternoRouteImport } from './routes/interno'
+import { Route as LoginRouteImport } from './routes/login'
+import { Route as ApiMcpRouteImport } from './routes/api/mcp'
 import { Route as ApostilaSlugRouteImport } from './routes/apostila/$slug'
+import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InternoRoute = InternoRouteImport.update({
+  id: '/interno',
+  path: '/interno',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiMcpRoute = ApiMcpRouteImport.update({
+  id: '/api/mcp',
+  path: '/api/mcp',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApostilaSlugRoute = ApostilaSlugRouteImport.update({
@@ -22,31 +41,61 @@ const ApostilaSlugRoute = ApostilaSlugRouteImport.update({
   path: '/apostila/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
+  id: '/api/auth/$',
+  path: '/api/auth/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/interno': typeof InternoRoute
+  '/login': typeof LoginRoute
+  '/api/mcp': typeof ApiMcpRoute
   '/apostila/$slug': typeof ApostilaSlugRoute
+  '/api/auth/$': typeof ApiAuthSplatRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/interno': typeof InternoRoute
+  '/login': typeof LoginRoute
+  '/api/mcp': typeof ApiMcpRoute
   '/apostila/$slug': typeof ApostilaSlugRoute
+  '/api/auth/$': typeof ApiAuthSplatRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/interno': typeof InternoRoute
+  '/login': typeof LoginRoute
+  '/api/mcp': typeof ApiMcpRoute
   '/apostila/$slug': typeof ApostilaSlugRoute
+  '/api/auth/$': typeof ApiAuthSplatRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/apostila/$slug'
+  fullPaths:
+    '/' | '/interno' | '/login' | '/api/mcp' | '/apostila/$slug' | '/api/auth/$'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/apostila/$slug'
-  id: '__root__' | '/' | '/apostila/$slug'
+  to:
+    '/' | '/interno' | '/login' | '/api/mcp' | '/apostila/$slug' | '/api/auth/$'
+  id:
+    | '__root__'
+    | '/'
+    | '/interno'
+    | '/login'
+    | '/api/mcp'
+    | '/apostila/$slug'
+    | '/api/auth/$'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  InternoRoute: typeof InternoRoute
+  LoginRoute: typeof LoginRoute
+  ApiMcpRoute: typeof ApiMcpRoute
   ApostilaSlugRoute: typeof ApostilaSlugRoute
+  ApiAuthSplatRoute: typeof ApiAuthSplatRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -58,6 +107,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/interno': {
+      id: '/interno'
+      path: '/interno'
+      fullPath: '/interno'
+      preLoaderRoute: typeof InternoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/mcp': {
+      id: '/api/mcp'
+      path: '/api/mcp'
+      fullPath: '/api/mcp'
+      preLoaderRoute: typeof ApiMcpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/apostila/$slug': {
       id: '/apostila/$slug'
       path: '/apostila/$slug'
@@ -65,12 +135,23 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApostilaSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/auth/$': {
+      id: '/api/auth/$'
+      path: '/api/auth/$'
+      fullPath: '/api/auth/$'
+      preLoaderRoute: typeof ApiAuthSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  InternoRoute: InternoRoute,
+  LoginRoute: LoginRoute,
+  ApiMcpRoute: ApiMcpRoute,
   ApostilaSlugRoute: ApostilaSlugRoute,
+  ApiAuthSplatRoute: ApiAuthSplatRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

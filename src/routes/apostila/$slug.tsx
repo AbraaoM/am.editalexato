@@ -1,11 +1,12 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
-import { areaLabel, getApostila } from "@/data/catalog";
+import { areaLabel } from "@/data/catalog";
+import { loadApostila } from "@/lib/catalog.functions";
 import { Masthead, SiteFooter } from "@/components/site-frame";
 
 export const Route = createFileRoute("/apostila/$slug")({
-  loader: ({ params }) => {
-    const apostila = getApostila(params.slug);
+  loader: async ({ params }) => {
+    const apostila = await loadApostila({ data: params.slug });
     if (!apostila) throw notFound();
     return apostila;
   },

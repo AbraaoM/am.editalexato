@@ -1,31 +1,37 @@
 import { useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowUpRight, Search } from "lucide-react";
-import { APOSTILAS, AREAS, type Area, areaLabel } from "@/data/catalog";
+import { APOSTILAS, AREAS, type Apostila, type Area, areaLabel } from "@/data/catalog";
+import { listApostilas } from "@/lib/catalog.functions";
 import { Masthead, SiteFooter } from "@/components/site-frame";
 
-export const Route = createFileRoute("/")({ component: Home });
+export const Route = createFileRoute("/")({
+  loader: () => listApostilas(),
+  component: Home,
+});
 
-function lowestPrice() {
-  const values = APOSTILAS.map((item) => Number(item.price.replace(/\D/g, "")));
-  return Math.min(...values);
+function lowestPrice(items: Apostila[]) {
+  const values = items.map((item) => Number(item.price.replace(/\D/g, ""))).filter((n) => n > 0);
+  return values.length ? Math.min(...values) : 0;
 }
 
 function Home() {
+  const catalog = Route.useLoaderData();
+  const source = catalog.length > 0 ? catalog : APOSTILAS;
   const [query, setQuery] = useState("");
   const [area, setArea] = useState<Area | "todas">("todas");
-  const from = lowestPrice();
-  const questions = APOSTILAS.reduce((sum, item) => sum + item.questions, 0);
+  const from = lowestPrice(source);
+  const questions = source.reduce((sum, item) => sum + item.questions, 0);
 
   const list = useMemo(() => {
     const needle = query.trim().toLowerCase();
-    return APOSTILAS.filter((item) => {
+    return source.filter((item) => {
       if (area !== "todas" && item.area !== area) return false;
       if (!needle) return true;
       const hay = `${item.title} ${item.cargo} ${item.orgao} ${item.banca} ${item.edital}`.toLowerCase();
       return hay.includes(needle);
     });
-  }, [query, area]);
+  }, [query, area, source]);
 
   return (
     <div className="flex min-h-screen flex-col">

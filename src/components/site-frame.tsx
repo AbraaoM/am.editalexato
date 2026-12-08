@@ -8,14 +8,22 @@ export function Masthead({ compact = false }: { compact?: boolean }) {
           <span className="block h-8 w-1.5 bg-accent" aria-hidden="true" />
           <span className="text-lg font-extrabold tracking-tight">EDITALEXATO</span>
         </Link>
-        {!compact && (
-          <a
-            href="#vitrine"
-            className="inline-flex min-h-11 items-center bg-ink px-4 text-xs font-extrabold tracking-wide text-paper uppercase transition-colors duration-200 hover:bg-accent"
+        <div className="flex items-center gap-2">
+          <Link
+            to="/interno"
+            className="inline-flex min-h-11 items-center px-3 text-xs font-extrabold tracking-wide uppercase"
           >
-            Ver apostilas
-          </a>
-        )}
+            Publicar
+          </Link>
+          {!compact && (
+            <a
+              href="#vitrine"
+              className="inline-flex min-h-11 items-center bg-ink px-4 text-xs font-extrabold tracking-wide text-paper uppercase transition-colors duration-200 hover:bg-accent"
+            >
+              Ver apostilas
+            </a>
+          )}
+        </div>
       </div>
     </header>
   );
