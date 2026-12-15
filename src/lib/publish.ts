@@ -65,7 +65,7 @@ export function validatePublish(input: unknown): PublishCheck {
   const raw = input as Record<string, unknown>;
   const slug = text(raw, "slug", 80);
   if (!slug || !SLUG.test(slug)) {
-    return { ok: false, error: "slug inválido. Use minúsculas e hífens, ex.: pc-pe-agente-2026." };
+    return { ok: false, error: "slug inválido. Use minúsculas e hífens, ex.: jandira-auxiliar-administrativo." };
   }
   const title = text(raw, "title", 120);
   const cargo = text(raw, "cargo", 120);

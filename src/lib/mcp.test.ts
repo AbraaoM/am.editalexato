@@ -16,7 +16,7 @@ const valid = {
   simulations: 1,
   summary: "Bloco do edital.",
   items: ["Português", "Bancários"],
-  hotmartUrl: "https://hotmart.com/pt-br/produto",
+  hotmartUrl: "https://pay.hotmart.com/exemplo",
 };
 
 describe("mcp", () => {

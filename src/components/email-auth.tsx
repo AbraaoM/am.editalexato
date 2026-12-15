@@ -65,7 +65,7 @@ export function EmailAuth({ callbackURL }: { callbackURL: string }) {
       <button
         type="submit"
         disabled={pending}
-        className="min-h-12 bg-accent px-4 text-sm font-extrabold tracking-wide text-paper uppercase disabled:opacity-60"
+        className="min-h-12 bg-accent px-4 text-sm font-bold tracking-wide text-paper uppercase disabled:opacity-60"
       >
         {pending ? "Aguarde…" : mode === "criar" ? "Criar conta" : "Entrar"}
       </button>

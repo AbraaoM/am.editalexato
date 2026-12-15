@@ -1,17 +1,25 @@
 # EditalExato
 
-Vitrine de apostilas alinhadas ao edital. Cada material tem um hotsite e um botão para o Hotmart.
+Apostilas de concurso organizadas pelo conteúdo programático do edital. Hoje o site mostra uma apostila: Auxiliar Administrativo, Jandira/SP (VUNESP, Concurso Público nº 1/2026).
 
-O catálogo fica no Postgres (Neon em produção, PGLite no preview). A área `/interno` publica com login. Agentes usam o MCP em `POST /api/mcp`.
+## Fonte dos dados públicos
 
-## MCP para agentes
+As páginas públicas (`/` e `/apostila/$slug`) leem só `src/data/catalog.ts`. Sumário, páginas (103), questões (173) e as 5 questões de amostra foram copiados do material revisado em 06/12/2026. Não coloque número ou preço ali sem fonte.
 
-Header: `Authorization: Bearer $PUBLISH_TOKEN`
+Pendentes, marcados como placeholder no site: preço (`R$ 29–39 (a definir)`), nome do autor, controlador e contato nas páginas `/termos` e `/privacidade`, e o link de compra. O botão de compra fica desabilitado ("Em breve") até existir o produto na Hotmart.
 
-Ferramenta: `publish_apostila`
+O aviso legal (`AVISO_LEGAL` em `src/data/catalog.ts`) aparece no rodapé e em cada página de apostila.
 
-```json
-{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"publish_apostila","arguments":{"slug":"pc-pe-agente-2026","title":"PC-PE","cargo":"Agente","orgao":"PC-PE","edital":"2026","banca":"IDECAN","area":"policia","price":47,"questions":100,"chapters":10,"simulations":1,"summary":"Só o que cai.","items":["Português"],"hotmartUrl":"https://hotmart.com/pt-br"}}}
-```
+## Marca
 
-Áreas: `policia`, `tribunais`, `educacao`, `administrativo`, `guardas`. O mesmo slug atualiza a apostila.
+Preto #0A0A0A, creme #F5F2EB, destaque #C1121F, fonte Inter (pacote `@fontsource-variable/inter`, servida pelo próprio site).
+
+## Área interna e MCP
+
+O catálogo do Postgres (Neon em produção, PGLite no preview) e a área `/interno` (com login) continuam existindo, mas **não alimentam mais a vitrine pública**. `POST /api/mcp` exige `Authorization: Bearer $PUBLISH_TOKEN`.
+
+Ferramenta: `publish_apostila` (mesmo slug atualiza a apostila). Áreas: `policia`, `tribunais`, `educacao`, `administrativo`, `guardas`.
+
+## Comandos
+
+`npm run build`, `npm run lint`, `npm run typecheck`, `npm test`.

@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "@fontsource-variable/inter";
 
 @theme {
   --color-paper: #f5f2eb;
@@ -6,7 +7,7 @@
   --color-accent: #c1121f;
   --color-rule: #d9d3c7;
   --color-muted: #5c574e;
-  --font-sans: "Archivo", Helvetica, Arial, sans-serif;
+  --font-sans: "Inter Variable", Inter, Helvetica, Arial, sans-serif;
   --radius: 0px;
 }
 

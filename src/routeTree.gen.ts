@@ -12,6 +12,8 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as InternoRouteImport } from './routes/interno'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as PrivacidadeRouteImport } from './routes/privacidade'
+import { Route as TermosRouteImport } from './routes/termos'
 import { Route as ApiMcpRouteImport } from './routes/api/mcp'
 import { Route as ApostilaSlugRouteImport } from './routes/apostila/$slug'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
@@ -29,6 +31,16 @@ const InternoRoute = InternoRouteImport.update({
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacidadeRoute = PrivacidadeRouteImport.update({
+  id: '/privacidade',
+  path: '/privacidade',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermosRoute = TermosRouteImport.update({
+  id: '/termos',
+  path: '/termos',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiMcpRoute = ApiMcpRouteImport.update({
@@ -51,6 +63,8 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/interno': typeof InternoRoute
   '/login': typeof LoginRoute
+  '/privacidade': typeof PrivacidadeRoute
+  '/termos': typeof TermosRoute
   '/api/mcp': typeof ApiMcpRoute
   '/apostila/$slug': typeof ApostilaSlugRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -59,6 +73,8 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/interno': typeof InternoRoute
   '/login': typeof LoginRoute
+  '/privacidade': typeof PrivacidadeRoute
+  '/termos': typeof TermosRoute
   '/api/mcp': typeof ApiMcpRoute
   '/apostila/$slug': typeof ApostilaSlugRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -68,6 +84,8 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/interno': typeof InternoRoute
   '/login': typeof LoginRoute
+  '/privacidade': typeof PrivacidadeRoute
+  '/termos': typeof TermosRoute
   '/api/mcp': typeof ApiMcpRoute
   '/apostila/$slug': typeof ApostilaSlugRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -75,15 +93,31 @@ export interface FileRoutesById {
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/interno' | '/login' | '/api/mcp' | '/apostila/$slug' | '/api/auth/$'
+    | '/'
+    | '/interno'
+    | '/login'
+    | '/privacidade'
+    | '/termos'
+    | '/api/mcp'
+    | '/apostila/$slug'
+    | '/api/auth/$'
   fileRoutesByTo: FileRoutesByTo
   to:
-    '/' | '/interno' | '/login' | '/api/mcp' | '/apostila/$slug' | '/api/auth/$'
+    | '/'
+    | '/interno'
+    | '/login'
+    | '/privacidade'
+    | '/termos'
+    | '/api/mcp'
+    | '/apostila/$slug'
+    | '/api/auth/$'
   id:
     | '__root__'
     | '/'
     | '/interno'
     | '/login'
+    | '/privacidade'
+    | '/termos'
     | '/api/mcp'
     | '/apostila/$slug'
     | '/api/auth/$'
@@ -93,6 +127,8 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   InternoRoute: typeof InternoRoute
   LoginRoute: typeof LoginRoute
+  PrivacidadeRoute: typeof PrivacidadeRoute
+  TermosRoute: typeof TermosRoute
   ApiMcpRoute: typeof ApiMcpRoute
   ApostilaSlugRoute: typeof ApostilaSlugRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
@@ -119,6 +155,20 @@ declare module '@tanstack/react-router' {
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacidade': {
+      id: '/privacidade'
+      path: '/privacidade'
+      fullPath: '/privacidade'
+      preLoaderRoute: typeof PrivacidadeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/termos': {
+      id: '/termos'
+      path: '/termos'
+      fullPath: '/termos'
+      preLoaderRoute: typeof TermosRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/mcp': {
@@ -149,6 +199,8 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   InternoRoute: InternoRoute,
   LoginRoute: LoginRoute,
+  PrivacidadeRoute: PrivacidadeRoute,
+  TermosRoute: TermosRoute,
   ApiMcpRoute: ApiMcpRoute,
   ApostilaSlugRoute: ApostilaSlugRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,

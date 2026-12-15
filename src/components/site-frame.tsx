@@ -1,27 +1,29 @@
 import { Link } from "@tanstack/react-router";
+import { AVISO_LEGAL, SLOGAN } from "@/data/catalog";
+import { Wordmark } from "@/components/wordmark";
 
 export function Masthead({ compact = false }: { compact?: boolean }) {
   return (
     <header className="border-b-2 border-ink">
       <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-5 py-4">
-        <Link to="/" className="group flex items-center gap-3">
-          <span className="block h-8 w-1.5 bg-accent" aria-hidden="true" />
-          <span className="text-lg font-extrabold tracking-tight">EDITALEXATO</span>
+        <Link to="/" aria-label="EditalExato, início" className="inline-flex min-h-11 items-center">
+          <Wordmark />
         </Link>
         <div className="flex items-center gap-2">
           <Link
             to="/interno"
-            className="inline-flex min-h-11 items-center px-3 text-xs font-extrabold tracking-wide uppercase"
+            className="inline-flex min-h-11 items-center px-3 text-xs font-bold tracking-wide uppercase"
           >
             Publicar
           </Link>
           {!compact && (
-            <a
-              href="#vitrine"
-              className="inline-flex min-h-11 items-center bg-ink px-4 text-xs font-extrabold tracking-wide text-paper uppercase transition-colors duration-200 hover:bg-accent"
+            <Link
+              to="/apostila/$slug"
+              params={{ slug: "jandira-auxiliar-administrativo" }}
+              className="inline-flex min-h-11 items-center bg-accent px-4 text-xs font-bold tracking-wide text-paper uppercase transition-colors duration-200 hover:bg-ink"
             >
-              Ver apostilas
-            </a>
+              Ver a apostila
+            </Link>
           )}
         </div>
       </div>
@@ -29,12 +31,30 @@ export function Masthead({ compact = false }: { compact?: boolean }) {
   );
 }
 
+/** Aviso obrigatório. Texto único em src/data/catalog.ts; aparece no rodapé e em cada página de apostila. */
+export function AvisoLegal({ className = "" }: { className?: string }) {
+  return (
+    <p data-testid="aviso-legal" className={"text-sm leading-relaxed text-pretty " + className}>
+      {AVISO_LEGAL}
+    </p>
+  );
+}
+
 export function SiteFooter() {
   return (
-    <footer className="border-t-2 border-ink">
-      <div className="mx-auto flex max-w-5xl flex-col gap-2 px-5 py-8 sm:flex-row sm:items-end sm:justify-between">
-        <p className="text-sm font-bold tracking-tight">Sério. Direto. Sem enfeite.</p>
-        <p className="text-xs text-muted">EditalExato · vitrine de apostilas</p>
+    <footer className="border-t-2 border-ink bg-ink text-paper">
+      <div className="mx-auto max-w-5xl px-5 py-8">
+        <Wordmark inverted />
+        <p className="mt-3 text-sm font-bold">{SLOGAN}</p>
+        <AvisoLegal className="mt-6 max-w-3xl" />
+        <nav aria-label="Páginas legais" className="mt-4 flex gap-1 text-xs font-bold">
+          <Link to="/termos" className="inline-flex min-h-11 items-center pr-4 underline">
+            Termos de uso
+          </Link>
+          <Link to="/privacidade" className="inline-flex min-h-11 items-center underline">
+            Política de privacidade
+          </Link>
+        </nav>
       </div>
     </footer>
   );
