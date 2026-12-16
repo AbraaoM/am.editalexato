@@ -208,8 +208,8 @@ export function readGrokProjectId() {
 }
 
 export function readGrokExtensionsEnabled() {
-  const fromProcess = typeof process !== "undefined" ? process.env?.VITE_GROK_EXTENSIONS : "";
-  return String(fromProcess ?? "").trim() !== "0";
+  // EditalExato: o script do template do Grok (extensions.js) foi removido do site.
+  return false;
 }
 
 export function readXCreator() {

@@ -3,20 +3,20 @@ import { describe, it } from "node:test";
 import { validatePublish } from "./publish.ts";
 
 const valid = {
-  slug: "pc-pe-agente-2026",
-  title: "PC-PE",
-  cargo: "Agente",
-  orgao: "PC-PE",
+  slug: "jandira-auxiliar-administrativo",
+  title: "Auxiliar Administrativo",
+  cargo: "Auxiliar Administrativo",
+  orgao: "Prefeitura de Jandira",
   edital: "2026",
-  banca: "IDECAN",
-  area: "policia",
+  banca: "VUNESP",
+  area: "administrativo",
   price: "R$ 47",
   questions: 10,
   chapters: 4,
   simulations: 1,
-  summary: "Só o que cai.",
+  summary: "Conteúdo do edital.",
   items: ["Português"],
-  hotmartUrl: "https://hotmart.com/pt-br",
+  hotmartUrl: "https://pay.hotmart.com/exemplo",
 };
 
 describe("validatePublish", () => {

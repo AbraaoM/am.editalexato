@@ -95,3 +95,16 @@ export async function requireUserId(bearerToken?: string): Promise<string> {
   if (!user) throw new UnauthorizedError();
   return user.id;
 }
+
+/**
+ * Exige sessão válida cujo e-mail esteja em ADMIN_EMAILS. Sem sessão ou fora da
+ * lista -> UnauthorizedError. Lista vazia -> ninguém passa.
+ * Sessões antigas de contas fora da lista deixam de valer aqui.
+ */
+export async function requireAdmin(bearerToken?: string): Promise<string> {
+  const userId = await requireUserId(bearerToken);
+  const { isAdminEmail } = await import("./admin-emails");
+  const user = await getSessionUser(bearerToken);
+  if (!user || !isAdminEmail(user.email)) throw new UnauthorizedError();
+  return userId;
+}

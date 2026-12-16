@@ -23,7 +23,7 @@ const empty = {
   simulations: "",
   summary: "",
   items: "",
-  hotmartUrl: "https://hotmart.com/pt-br",
+  hotmartUrl: "",
 };
 
 function Interno() {
@@ -33,7 +33,7 @@ function Interno() {
       <SignInGate
         fallback={
           <main className="mx-auto w-full max-w-md flex-1 px-5 py-16">
-            <h1 className="text-4xl font-extrabold tracking-tight">Entre para publicar.</h1>
+            <h1 className="uppercase text-4xl font-bold tracking-tight">Entre para publicar.</h1>
             <div className="mt-8 flex flex-col gap-3">
               <EmailAuth callbackURL="/interno" />
               {GROK_PROVIDERS.map((provider) => (
@@ -41,7 +41,7 @@ function Interno() {
                   key={provider.providerId}
                   type="button"
                   onClick={() => signIn(provider.providerId, { callbackURL: "/interno" })}
-                  className="min-h-12 border-2 border-ink px-4 text-sm font-extrabold uppercase"
+                  className="min-h-12 border-2 border-ink px-4 text-sm font-bold uppercase"
                 >
                   Continuar com {provider.label}
                 </button>
@@ -72,7 +72,7 @@ function Editor() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-xs font-bold tracking-widest text-accent uppercase">Área interna</p>
-          <h1 className="mt-2 text-4xl font-extrabold tracking-tight">Publicar apostila</h1>
+          <h1 className="uppercase mt-2 text-4xl font-bold tracking-tight">Publicar apostila</h1>
         </div>
         <UserButton />
       </div>
@@ -130,7 +130,7 @@ function Editor() {
               required
               value={form[key]}
               onChange={(event) => set(key, event.target.value)}
-              className="min-h-11 border-2 border-ink bg-transparent px-3 text-base font-medium normal-case outline-none"
+              className="min-h-11 border-2 border-ink bg-transparent px-3 text-base font-normal normal-case outline-none"
             />
           </label>
         ))}
@@ -139,7 +139,7 @@ function Editor() {
           <select
             value={form.area}
             onChange={(event) => set("area", event.target.value)}
-            className="min-h-11 border-2 border-ink bg-paper px-3 text-base font-medium normal-case"
+            className="min-h-11 border-2 border-ink bg-paper px-3 text-base font-normal normal-case"
           >
             {PUBLISH_AREAS.map((area) => (
               <option key={area} value={area}>
@@ -154,7 +154,7 @@ function Editor() {
             required
             value={form.summary}
             onChange={(event) => set("summary", event.target.value)}
-            className="min-h-24 border-2 border-ink bg-transparent px-3 py-2 text-base font-medium normal-case outline-none"
+            className="min-h-24 border-2 border-ink bg-transparent px-3 py-2 text-base font-normal normal-case outline-none"
           />
         </label>
         <label className="grid gap-1 text-xs font-bold tracking-wide uppercase">
@@ -163,13 +163,13 @@ function Editor() {
             required
             value={form.items}
             onChange={(event) => set("items", event.target.value)}
-            className="min-h-32 border-2 border-ink bg-transparent px-3 py-2 text-base font-medium normal-case outline-none"
+            className="min-h-32 border-2 border-ink bg-transparent px-3 py-2 text-base font-normal normal-case outline-none"
           />
         </label>
         <button
           type="submit"
           disabled={pending}
-          className="min-h-12 bg-accent px-4 text-sm font-extrabold tracking-wide text-paper uppercase disabled:opacity-60"
+          className="min-h-12 bg-accent px-4 text-sm font-bold tracking-wide text-paper uppercase disabled:opacity-60"
         >
           {pending ? "Publicando…" : "Publicar na vitrine"}
         </button>
