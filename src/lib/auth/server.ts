@@ -30,6 +30,8 @@
  * a verified id via `@/lib/auth/middleware`.
  */
 import { betterAuth } from "better-auth";
+import { APIError, createAuthMiddleware } from "better-auth/api";
+import { ADMIN_DENIED_MESSAGE, isAdminEmail } from "./admin-emails";
 import { bearer, genericOAuth } from "better-auth/plugins";
 import { tanstackStartCookies } from "better-auth/tanstack-start";
 import { getCookie } from "@tanstack/react-start/server";
@@ -209,6 +211,40 @@ export const auth = betterAuth({
   // window and reduces auth flicker. See the `auth` skill for the full
   // flicker-prevention guidance (gate on `isPending`; SSR the session).
   session: { cookieCache: { enabled: true, maxAge: 300 } },
+
+  // ADMIN_EMAILS: só e-mails da lista podem se cadastrar ou entrar. Vale para
+  // e-mail/senha e para o login federado. Lista vazia bloqueia todo mundo.
+  hooks: {
+    before: createAuthMiddleware(async (ctx) => {
+      if (ctx.path === "/sign-up/email" || ctx.path === "/sign-in/email") {
+        const email = (ctx.body as { email?: unknown } | undefined)?.email;
+        if (!isAdminEmail(typeof email === "string" ? email : null)) {
+          throw new APIError("FORBIDDEN", { message: ADMIN_DENIED_MESSAGE });
+        }
+      }
+    }),
+  },
+  databaseHooks: {
+    user: {
+      create: {
+        before: async (user) => {
+          if (!isAdminEmail(user.email)) {
+            throw new APIError("FORBIDDEN", { message: ADMIN_DENIED_MESSAGE });
+          }
+        },
+      },
+    },
+    session: {
+      create: {
+        before: async (session, ctx) => {
+          const found = ctx ? await ctx.context.internalAdapter.findUserById(session.userId) : null;
+          if (!isAdminEmail(found?.email)) {
+            throw new APIError("FORBIDDEN", { message: ADMIN_DENIED_MESSAGE });
+          }
+        },
+      },
+    },
+  },
 
   // Local email/password — toggled only via `./email-password` (not a plugin).
   ...(emailAndPasswordEnabled ? { emailAndPassword: { enabled: true } } : {}),

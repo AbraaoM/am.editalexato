@@ -6,7 +6,7 @@ const valid = {
   slug: "jandira-auxiliar-administrativo",
   title: "Auxiliar Administrativo",
   cargo: "Auxiliar Administrativo",
-  orgao: "Município de Jandira/SP",
+  orgao: "Prefeitura de Jandira",
   edital: "2026",
   banca: "VUNESP",
   area: "administrativo",

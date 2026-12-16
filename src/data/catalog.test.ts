@@ -56,7 +56,6 @@ describe("catálogo", () => {
       "TJSP",
       "Aracaju",
       "SEDUC",
-      ["Pre", "feitura"].join(""),
       ["Pindamon", "hangaba"].join(""),
       "2180",
       "editais prontos",

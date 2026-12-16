@@ -281,7 +281,7 @@ export const APOSTILA_JANDIRA: Apostila = {
   slug: "jandira-auxiliar-administrativo",
   title: "Auxiliar Administrativo — Jandira/SP",
   cargo: "Auxiliar Administrativo",
-  orgao: "Município de Jandira/SP",
+  orgao: "Prefeitura de Jandira",
   edital: "Concurso Público nº 1/2026",
   banca: "VUNESP",
   escolaridade: "Ensino médio completo",
