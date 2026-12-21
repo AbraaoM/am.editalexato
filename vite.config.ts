@@ -156,6 +156,8 @@ export default defineConfig(({ command, isPreview }) => ({
     port: 8081,
     strictPort: true,
   },
+  // NEXT_PUBLIC_* também chega ao navegador, para a configuração central (src/config/launch.ts).
+  envPrefix: ["VITE_", "NEXT_PUBLIC_"],
   resolve: { tsconfigPaths: true },
   plugins: [
     pgliteBootstrapPlugin(),
@@ -170,7 +172,8 @@ export default defineConfig(({ command, isPreview }) => ({
     ...(command === "build" || isPreview
       ? [
           nitro({
-            preset: "vercel",
+            // Na Netlify, defina NITRO_PRESET=netlify_functions (ou netlify) no build; o padrão continua Vercel.
+            preset: process.env.NITRO_PRESET || "vercel",
             // Auto-registers server/middleware/* (the PWA install page +
             // manifest + head-tag middleware). Nitro v3 defaults serverDir to
             // false, so removing this silently unwires /?install=1 on deploys.

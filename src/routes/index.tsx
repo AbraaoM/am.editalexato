@@ -4,6 +4,7 @@ import { APOSTILA_JANDIRA as apostila, SLOGAN } from "@/data/catalog";
 import { BotaoHotmart } from "@/components/botao-hotmart";
 import { Capa } from "@/components/capa";
 import { Masthead, SiteFooter } from "@/components/site-frame";
+import { SITE_URL, absoluteUrl } from "@/config/launch";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -14,7 +15,10 @@ export const Route = createFileRoute("/")({
         content:
           "Apostila organizada pelo conteúdo programático do edital de Auxiliar Administrativo de Jandira/SP, com questões inéditas e gabarito comentado.",
       },
+      { property: "og:title", content: "EditalExato · Apostila Auxiliar Administrativo, Jandira/SP" },
+      { property: "og:url", content: SITE_URL + "/" },
     ],
+    links: [{ rel: "canonical", href: absoluteUrl("/") }],
   }),
   component: Home,
 });

@@ -1,0 +1,90 @@
+import { getApostila } from "../data/catalog.ts";
+
+/** Validação e gravação do opt-in de e-mail. Sem dependência de banco aqui, para testar isolado. */
+
+export const EMAIL_MAX = 254;
+export const SLUG_MAX = 120;
+export const SOURCE_MAX = 60;
+
+export type LeadInput = {
+  email: string;
+  slug: string;
+  source: string;
+};
+
+export type LeadValidation =
+  | { ok: true; value: LeadInput; spam: false }
+  | { ok: true; spam: true }
+  | { ok: false; message: string };
+
+// Formato básico: sem espaços, um @, domínio com ponto. Não tenta validar se a caixa existe.
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+export function normalizeEmail(email: string): string {
+  return email.trim().toLowerCase();
+}
+
+export function validateLeadPayload(body: unknown): LeadValidation {
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    return { ok: false, message: "Dados inválidos." };
+  }
+  const data = body as Record<string, unknown>;
+
+  // Honeypot: campo oculto que pessoas não preenchem. Preenchido = robô.
+  if (typeof data.website === "string" && data.website.trim() !== "") {
+    return { ok: true, spam: true };
+  }
+
+  if (typeof data.email !== "string") return { ok: false, message: "Informe um e-mail." };
+  const email = normalizeEmail(data.email);
+  if (!email) return { ok: false, message: "Informe um e-mail." };
+  if (email.length > EMAIL_MAX) return { ok: false, message: "O e-mail é longo demais." };
+  if (!EMAIL_RE.test(email)) return { ok: false, message: "Digite um e-mail válido." };
+
+  if (data.consent !== true) {
+    return { ok: false, message: "Para receber os avisos, marque a autorização." };
+  }
+
+  if (typeof data.slug !== "string" || !data.slug || data.slug.length > SLUG_MAX || !getApostila(data.slug)) {
+    return { ok: false, message: "Apostila não encontrada." };
+  }
+
+  let source = "pagina-apostila";
+  if (typeof data.source === "string" && data.source.trim()) {
+    const s = data.source.trim();
+    if (s.length > SOURCE_MAX || !/^[a-z0-9_-]+$/i.test(s)) {
+      return { ok: false, message: "Origem inválida." };
+    }
+    source = s;
+  }
+
+  return { ok: true, spam: false, value: { email, slug: data.slug, source } };
+}
+
+export type LeadStore = {
+  /** Insere o lead. Retorna true se inseriu, false se já existia (email + slug). */
+  insert(lead: LeadInput): Promise<boolean>;
+};
+
+export type LeadResult = { status: number; body: { ok: boolean; message: string } };
+
+export const MSG = {
+  criado: "Pronto. Seu e-mail foi cadastrado para receber os avisos.",
+  repetido: "Este e-mail já está cadastrado para receber os avisos.",
+  indisponivel: "Não foi possível cadastrar agora. Tente de novo mais tarde.",
+} as const;
+
+export async function handleLead(body: unknown, store: LeadStore): Promise<LeadResult> {
+  const checked = validateLeadPayload(body);
+  if (!checked.ok) return { status: 400, body: { ok: false, message: checked.message } };
+  // Robô: responde como sucesso, sem gravar nada.
+  if (checked.spam) return { status: 200, body: { ok: true, message: MSG.criado } };
+  try {
+    const inserted = await store.insert(checked.value);
+    return inserted
+      ? { status: 201, body: { ok: true, message: MSG.criado } }
+      : { status: 200, body: { ok: true, message: MSG.repetido } };
+  } catch {
+    return { status: 503, body: { ok: false, message: MSG.indisponivel } };
+  }
+}

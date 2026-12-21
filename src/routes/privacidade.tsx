@@ -1,8 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { absoluteUrl } from "@/config/launch";
 import { CONTATO_PRIVACIDADE, CONTROLADOR, LegalPage, Section } from "@/components/legal-page";
 
 export const Route = createFileRoute("/privacidade")({
-  head: () => ({ meta: [{ title: "EditalExato · Política de privacidade" }] }),
+  head: () => ({ meta: [{ title: "EditalExato · Política de privacidade" }], links: [{ rel: "canonical", href: absoluteUrl("/privacidade") }] }),
   component: Privacidade,
 });
 
@@ -26,6 +27,12 @@ function Privacidade() {
         <p>
           <span className="font-bold">Área interna.</span> Quem publica as apostilas entra com e-mail e senha ou por
           provedor de login. Guardamos nome, e-mail e dados de sessão, só para essa finalidade.
+        </p>
+        <p>
+          <span className="font-bold">Avisos por e-mail.</span> Se você pedir para ser avisado sobre retificações e novos
+          editais, guardamos o e-mail informado, a apostila de interesse, a data e a autorização dada. Usamos esse e-mail
+          só para enviar esses avisos, com base no seu consentimento. Você pode cancelar quando quiser pelo contato
+          indicado acima, e o e-mail será removido da lista.
         </p>
         <p>
           <span className="font-bold">Compra.</span> O pagamento e a entrega serão feitos pela Hotmart. Os dados de

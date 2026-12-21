@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 import { Masthead, SiteFooter } from "@/components/site-frame";
 
-export const CONTROLADOR = "[Controlador a definir: nome ou razão social, CPF/CNPJ e endereço]";
-export const CONTATO_PRIVACIDADE = "[E-mail de contato para assuntos de privacidade a definir]";
+// Controlador e contato vêm da configuração central (src/config/launch.ts).
+export { CONTROLADOR, CONTATO_PRIVACIDADE } from "@/config/launch";
 
 export function LegalPage({ title, children }: { title: string; children: ReactNode }) {
   return (

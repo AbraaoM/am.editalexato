@@ -13,7 +13,10 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as InternoRouteImport } from './routes/interno'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as PrivacidadeRouteImport } from './routes/privacidade'
+import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TermosRouteImport } from './routes/termos'
+import { Route as ApiLeadsRouteImport } from './routes/api/leads'
 import { Route as ApiMcpRouteImport } from './routes/api/mcp'
 import { Route as ApostilaSlugRouteImport } from './routes/apostila/$slug'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
@@ -38,9 +41,24 @@ const PrivacidadeRoute = PrivacidadeRouteImport.update({
   path: '/privacidade',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
+  id: '/robots.txt',
+  path: '/robots.txt',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TermosRoute = TermosRouteImport.update({
   id: '/termos',
   path: '/termos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiLeadsRoute = ApiLeadsRouteImport.update({
+  id: '/api/leads',
+  path: '/api/leads',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiMcpRoute = ApiMcpRouteImport.update({
@@ -64,7 +82,10 @@ export interface FileRoutesByFullPath {
   '/interno': typeof InternoRoute
   '/login': typeof LoginRoute
   '/privacidade': typeof PrivacidadeRoute
+  '/robots.txt': typeof RobotsDottxtRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/termos': typeof TermosRoute
+  '/api/leads': typeof ApiLeadsRoute
   '/api/mcp': typeof ApiMcpRoute
   '/apostila/$slug': typeof ApostilaSlugRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -74,7 +95,10 @@ export interface FileRoutesByTo {
   '/interno': typeof InternoRoute
   '/login': typeof LoginRoute
   '/privacidade': typeof PrivacidadeRoute
+  '/robots.txt': typeof RobotsDottxtRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/termos': typeof TermosRoute
+  '/api/leads': typeof ApiLeadsRoute
   '/api/mcp': typeof ApiMcpRoute
   '/apostila/$slug': typeof ApostilaSlugRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -85,7 +109,10 @@ export interface FileRoutesById {
   '/interno': typeof InternoRoute
   '/login': typeof LoginRoute
   '/privacidade': typeof PrivacidadeRoute
+  '/robots.txt': typeof RobotsDottxtRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/termos': typeof TermosRoute
+  '/api/leads': typeof ApiLeadsRoute
   '/api/mcp': typeof ApiMcpRoute
   '/apostila/$slug': typeof ApostilaSlugRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -97,7 +124,10 @@ export interface FileRouteTypes {
     | '/interno'
     | '/login'
     | '/privacidade'
+    | '/robots.txt'
+    | '/sitemap.xml'
     | '/termos'
+    | '/api/leads'
     | '/api/mcp'
     | '/apostila/$slug'
     | '/api/auth/$'
@@ -107,7 +137,10 @@ export interface FileRouteTypes {
     | '/interno'
     | '/login'
     | '/privacidade'
+    | '/robots.txt'
+    | '/sitemap.xml'
     | '/termos'
+    | '/api/leads'
     | '/api/mcp'
     | '/apostila/$slug'
     | '/api/auth/$'
@@ -117,7 +150,10 @@ export interface FileRouteTypes {
     | '/interno'
     | '/login'
     | '/privacidade'
+    | '/robots.txt'
+    | '/sitemap.xml'
     | '/termos'
+    | '/api/leads'
     | '/api/mcp'
     | '/apostila/$slug'
     | '/api/auth/$'
@@ -128,7 +164,10 @@ export interface RootRouteChildren {
   InternoRoute: typeof InternoRoute
   LoginRoute: typeof LoginRoute
   PrivacidadeRoute: typeof PrivacidadeRoute
+  RobotsDottxtRoute: typeof RobotsDottxtRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TermosRoute: typeof TermosRoute
+  ApiLeadsRoute: typeof ApiLeadsRoute
   ApiMcpRoute: typeof ApiMcpRoute
   ApostilaSlugRoute: typeof ApostilaSlugRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
@@ -164,11 +203,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PrivacidadeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/robots.txt': {
+      id: '/robots.txt'
+      path: '/robots.txt'
+      fullPath: '/robots.txt'
+      preLoaderRoute: typeof RobotsDottxtRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/termos': {
       id: '/termos'
       path: '/termos'
       fullPath: '/termos'
       preLoaderRoute: typeof TermosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/leads': {
+      id: '/api/leads'
+      path: '/api/leads'
+      fullPath: '/api/leads'
+      preLoaderRoute: typeof ApiLeadsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/mcp': {
@@ -200,7 +260,10 @@ const rootRouteChildren: RootRouteChildren = {
   InternoRoute: InternoRoute,
   LoginRoute: LoginRoute,
   PrivacidadeRoute: PrivacidadeRoute,
+  RobotsDottxtRoute: RobotsDottxtRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
   TermosRoute: TermosRoute,
+  ApiLeadsRoute: ApiLeadsRoute,
   ApiMcpRoute: ApiMcpRoute,
   ApostilaSlugRoute: ApostilaSlugRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,

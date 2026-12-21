@@ -2,6 +2,7 @@ import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-r
 import { AuthProvider } from "@/lib/auth/provider";
 import { PreviewHostBridge } from "@/components/preview-host-bridge";
 import appCss from "../styles.css?url";
+import { SITE_URL } from "@/config/launch";
 
 const APP_NAME = "EditalExato";
 
@@ -16,8 +17,13 @@ export const Route = createRootRoute({
         content: "Material feito na medida do seu edital.",
       },
       { name: "theme-color", content: "#F5F2EB" },
+      { property: "og:site_name", content: APP_NAME },
+      { property: "og:locale", content: "pt_BR" },
+      { property: "og:type", content: "website" },
     ],
     links: [
+      // URL base do site (SITE_URL em src/config/launch.ts), usada como referência pelos buscadores.
+      { rel: "sitemap", type: "application/xml", href: `${SITE_URL}/sitemap.xml` },
       { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
       { rel: "stylesheet", href: appCss },
       { rel: "manifest", href: "/__grok/manifest.webmanifest" },
