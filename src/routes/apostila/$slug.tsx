@@ -4,22 +4,38 @@ import { getApostila } from "@/data/catalog";
 import { BotaoHotmart } from "@/components/botao-hotmart";
 import { Capa } from "@/components/capa";
 import { AvisoLegal, Masthead, SiteFooter } from "@/components/site-frame";
+import { BotaoAmostra } from "@/components/botao-amostra";
+import { FormOptin } from "@/components/form-optin";
+import { getAmostraPdf } from "@/lib/amostra.functions";
+import { JANDIRA_SEO_DESCRIPTION, JANDIRA_SEO_TITLE, absoluteUrl } from "@/config/launch";
 
 export const Route = createFileRoute("/apostila/$slug")({
-  loader: ({ params }) => {
+  loader: async ({ params }) => {
     const apostila = getApostila(params.slug);
     if (!apostila) throw notFound();
-    return apostila;
+    const amostraPdf = await getAmostraPdf();
+    return { ...apostila, amostraPdf };
   },
-  head: ({ loaderData }) => ({
-    meta: [
-      { title: `EditalExato · ${loaderData?.title ?? "Apostila"}` },
-      {
-        name: "description",
-        content: `Sumário e questões de amostra da apostila ${loaderData?.title ?? ""}.`,
-      },
-    ],
-  }),
+  head: ({ loaderData, params }) => {
+    const jandira = params.slug === "jandira-auxiliar-administrativo";
+    const title = jandira ? JANDIRA_SEO_TITLE : `EditalExato · ${loaderData?.title ?? "Apostila"}`;
+    const description = jandira
+      ? JANDIRA_SEO_DESCRIPTION
+      : `Sumário e questões de amostra da apostila ${loaderData?.title ?? ""}.`;
+    const canonical = absoluteUrl(`/apostila/${params.slug}`);
+    return {
+      meta: [
+        { title },
+        { name: "description", content: description },
+        { property: "og:title", content: title },
+        { property: "og:description", content: description },
+        { property: "og:url", content: canonical },
+        { property: "og:type", content: "website" },
+        { name: "twitter:card", content: "summary" },
+      ],
+      links: [{ rel: "canonical", href: canonical }],
+    };
+  },
   notFoundComponent: Missing,
   component: ApostilaPage,
 });
@@ -84,8 +100,9 @@ function ApostilaPage() {
           ))}
         </dl>
 
-        <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center">
+        <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-center">
           <BotaoHotmart />
+          <BotaoAmostra url={apostila.amostraPdf.url} disponivel={apostila.amostraPdf.disponivel} />
           <p className="text-sm font-bold tabular-nums">
             {apostila.preco}
             <span className="ml-2 font-normal text-muted">PDF</span>
@@ -160,6 +177,8 @@ function ApostilaPage() {
             ))}
           </ol>
         </section>
+
+        <FormOptin slug={apostila.slug} />
       </main>
       <SiteFooter />
     </div>

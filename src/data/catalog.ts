@@ -1,6 +1,8 @@
 // Fonte dos números e textos: material revisado em 06/12/2026 (apostila Jandira/SP, Auxiliar Administrativo).
 // Sumário, páginas, questões e gabarito foram copiados do material (JSON de fonte e PDF). Não inventar números aqui.
 
+import { JANDIRA_AUTOR, JANDIRA_PRECO } from "../config/launch.ts";
+
 export const AVISO_LEGAL =
   "Material independente, sem vínculo com a banca ou o órgão. A apostila organiza o estudo e não garante aprovação. Consulte sempre o edital oficial.";
 
@@ -286,8 +288,8 @@ export const APOSTILA_JANDIRA: Apostila = {
   banca: "VUNESP",
   escolaridade: "Ensino médio completo",
   prova: "Objetiva, 40 questões",
-  autor: "[Autor a definir]",
-  preco: "R$ 29–39 (a definir)",
+  autor: JANDIRA_AUTOR,
+  preco: JANDIRA_PRECO,
   paginas: conteudo.paginas,
   questoes: conteudo.questoes,
   capitulos: conteudo.capitulos,
