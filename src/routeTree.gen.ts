@@ -10,6 +10,10 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AnpdDadosERegulacaoRouteImport } from './routes/anpd-dados-e-regulacao'
+import { Route as AnpdDireitoRouteImport } from './routes/anpd-direito'
+import { Route as AnpdQualquerFormacaoRouteImport } from './routes/anpd-qualquer-formacao'
+import { Route as AnpdTecnologiaDaInformacaoRouteImport } from './routes/anpd-tecnologia-da-informacao'
 import { Route as InternoRouteImport } from './routes/interno'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as PrivacidadeRouteImport } from './routes/privacidade'
@@ -18,7 +22,6 @@ import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TermosRouteImport } from './routes/termos'
 import { Route as ApiLeadsRouteImport } from './routes/api/leads'
 import { Route as ApiMcpRouteImport } from './routes/api/mcp'
-import { Route as ApostilaSlugRouteImport } from './routes/apostila/$slug'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 
 const IndexRoute = IndexRouteImport.update({
@@ -26,6 +29,27 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AnpdDadosERegulacaoRoute = AnpdDadosERegulacaoRouteImport.update({
+  id: '/anpd-dados-e-regulacao',
+  path: '/anpd-dados-e-regulacao',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AnpdDireitoRoute = AnpdDireitoRouteImport.update({
+  id: '/anpd-direito',
+  path: '/anpd-direito',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AnpdQualquerFormacaoRoute = AnpdQualquerFormacaoRouteImport.update({
+  id: '/anpd-qualquer-formacao',
+  path: '/anpd-qualquer-formacao',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AnpdTecnologiaDaInformacaoRoute =
+  AnpdTecnologiaDaInformacaoRouteImport.update({
+    id: '/anpd-tecnologia-da-informacao',
+    path: '/anpd-tecnologia-da-informacao',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const InternoRoute = InternoRouteImport.update({
   id: '/interno',
   path: '/interno',
@@ -66,11 +90,6 @@ const ApiMcpRoute = ApiMcpRouteImport.update({
   path: '/api/mcp',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApostilaSlugRoute = ApostilaSlugRouteImport.update({
-  id: '/apostila/$slug',
-  path: '/apostila/$slug',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   id: '/api/auth/$',
   path: '/api/auth/$',
@@ -79,6 +98,10 @@ const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/anpd-dados-e-regulacao': typeof AnpdDadosERegulacaoRoute
+  '/anpd-direito': typeof AnpdDireitoRoute
+  '/anpd-qualquer-formacao': typeof AnpdQualquerFormacaoRoute
+  '/anpd-tecnologia-da-informacao': typeof AnpdTecnologiaDaInformacaoRoute
   '/interno': typeof InternoRoute
   '/login': typeof LoginRoute
   '/privacidade': typeof PrivacidadeRoute
@@ -87,11 +110,14 @@ export interface FileRoutesByFullPath {
   '/termos': typeof TermosRoute
   '/api/leads': typeof ApiLeadsRoute
   '/api/mcp': typeof ApiMcpRoute
-  '/apostila/$slug': typeof ApostilaSlugRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/anpd-dados-e-regulacao': typeof AnpdDadosERegulacaoRoute
+  '/anpd-direito': typeof AnpdDireitoRoute
+  '/anpd-qualquer-formacao': typeof AnpdQualquerFormacaoRoute
+  '/anpd-tecnologia-da-informacao': typeof AnpdTecnologiaDaInformacaoRoute
   '/interno': typeof InternoRoute
   '/login': typeof LoginRoute
   '/privacidade': typeof PrivacidadeRoute
@@ -100,12 +126,15 @@ export interface FileRoutesByTo {
   '/termos': typeof TermosRoute
   '/api/leads': typeof ApiLeadsRoute
   '/api/mcp': typeof ApiMcpRoute
-  '/apostila/$slug': typeof ApostilaSlugRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/anpd-dados-e-regulacao': typeof AnpdDadosERegulacaoRoute
+  '/anpd-direito': typeof AnpdDireitoRoute
+  '/anpd-qualquer-formacao': typeof AnpdQualquerFormacaoRoute
+  '/anpd-tecnologia-da-informacao': typeof AnpdTecnologiaDaInformacaoRoute
   '/interno': typeof InternoRoute
   '/login': typeof LoginRoute
   '/privacidade': typeof PrivacidadeRoute
@@ -114,13 +143,16 @@ export interface FileRoutesById {
   '/termos': typeof TermosRoute
   '/api/leads': typeof ApiLeadsRoute
   '/api/mcp': typeof ApiMcpRoute
-  '/apostila/$slug': typeof ApostilaSlugRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/anpd-dados-e-regulacao'
+    | '/anpd-direito'
+    | '/anpd-qualquer-formacao'
+    | '/anpd-tecnologia-da-informacao'
     | '/interno'
     | '/login'
     | '/privacidade'
@@ -129,11 +161,14 @@ export interface FileRouteTypes {
     | '/termos'
     | '/api/leads'
     | '/api/mcp'
-    | '/apostila/$slug'
     | '/api/auth/$'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/anpd-dados-e-regulacao'
+    | '/anpd-direito'
+    | '/anpd-qualquer-formacao'
+    | '/anpd-tecnologia-da-informacao'
     | '/interno'
     | '/login'
     | '/privacidade'
@@ -142,11 +177,14 @@ export interface FileRouteTypes {
     | '/termos'
     | '/api/leads'
     | '/api/mcp'
-    | '/apostila/$slug'
     | '/api/auth/$'
   id:
     | '__root__'
     | '/'
+    | '/anpd-dados-e-regulacao'
+    | '/anpd-direito'
+    | '/anpd-qualquer-formacao'
+    | '/anpd-tecnologia-da-informacao'
     | '/interno'
     | '/login'
     | '/privacidade'
@@ -155,12 +193,15 @@ export interface FileRouteTypes {
     | '/termos'
     | '/api/leads'
     | '/api/mcp'
-    | '/apostila/$slug'
     | '/api/auth/$'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AnpdDadosERegulacaoRoute: typeof AnpdDadosERegulacaoRoute
+  AnpdDireitoRoute: typeof AnpdDireitoRoute
+  AnpdQualquerFormacaoRoute: typeof AnpdQualquerFormacaoRoute
+  AnpdTecnologiaDaInformacaoRoute: typeof AnpdTecnologiaDaInformacaoRoute
   InternoRoute: typeof InternoRoute
   LoginRoute: typeof LoginRoute
   PrivacidadeRoute: typeof PrivacidadeRoute
@@ -169,7 +210,6 @@ export interface RootRouteChildren {
   TermosRoute: typeof TermosRoute
   ApiLeadsRoute: typeof ApiLeadsRoute
   ApiMcpRoute: typeof ApiMcpRoute
-  ApostilaSlugRoute: typeof ApostilaSlugRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
 }
 
@@ -180,6 +220,34 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/anpd-dados-e-regulacao': {
+      id: '/anpd-dados-e-regulacao'
+      path: '/anpd-dados-e-regulacao'
+      fullPath: '/anpd-dados-e-regulacao'
+      preLoaderRoute: typeof AnpdDadosERegulacaoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/anpd-direito': {
+      id: '/anpd-direito'
+      path: '/anpd-direito'
+      fullPath: '/anpd-direito'
+      preLoaderRoute: typeof AnpdDireitoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/anpd-qualquer-formacao': {
+      id: '/anpd-qualquer-formacao'
+      path: '/anpd-qualquer-formacao'
+      fullPath: '/anpd-qualquer-formacao'
+      preLoaderRoute: typeof AnpdQualquerFormacaoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/anpd-tecnologia-da-informacao': {
+      id: '/anpd-tecnologia-da-informacao'
+      path: '/anpd-tecnologia-da-informacao'
+      fullPath: '/anpd-tecnologia-da-informacao'
+      preLoaderRoute: typeof AnpdTecnologiaDaInformacaoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/interno': {
@@ -238,13 +306,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiMcpRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/apostila/$slug': {
-      id: '/apostila/$slug'
-      path: '/apostila/$slug'
-      fullPath: '/apostila/$slug'
-      preLoaderRoute: typeof ApostilaSlugRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/api/auth/$': {
       id: '/api/auth/$'
       path: '/api/auth/$'
@@ -257,6 +318,10 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AnpdDadosERegulacaoRoute: AnpdDadosERegulacaoRoute,
+  AnpdDireitoRoute: AnpdDireitoRoute,
+  AnpdQualquerFormacaoRoute: AnpdQualquerFormacaoRoute,
+  AnpdTecnologiaDaInformacaoRoute: AnpdTecnologiaDaInformacaoRoute,
   InternoRoute: InternoRoute,
   LoginRoute: LoginRoute,
   PrivacidadeRoute: PrivacidadeRoute,
@@ -265,7 +330,6 @@ const rootRouteChildren: RootRouteChildren = {
   TermosRoute: TermosRoute,
   ApiLeadsRoute: ApiLeadsRoute,
   ApiMcpRoute: ApiMcpRoute,
-  ApostilaSlugRoute: ApostilaSlugRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
 }
 export const routeTree = rootRouteImport

@@ -1,9 +1,9 @@
-import { APOSTILAS } from "../data/catalog.ts";
+import { ANPD_CARGOS } from "../config/anpd.ts";
 import { SITE_URL, absoluteUrl } from "../config/launch.ts";
 
 /** Páginas públicas que entram no sitemap. /interno, /login e /api ficam de fora. */
 export function sitemapPaths(): string[] {
-  return ["/", ...APOSTILAS.map((a) => `/apostila/${a.slug}`), "/termos", "/privacidade"];
+  return ["/", ...ANPD_CARGOS.map((c) => c.rota), "/termos", "/privacidade"];
 }
 
 export function sitemapXml(): string {

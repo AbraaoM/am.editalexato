@@ -3,27 +3,27 @@ import { describe, it } from "node:test";
 import { validatePublish } from "./publish.ts";
 
 const valid = {
-  slug: "jandira-auxiliar-administrativo",
-  title: "Auxiliar Administrativo",
-  cargo: "Auxiliar Administrativo",
-  orgao: "Prefeitura de Jandira",
-  edital: "2026",
-  banca: "VUNESP",
-  area: "administrativo",
-  price: "R$ 47",
-  questions: 10,
-  chapters: 4,
-  simulations: 1,
-  summary: "Conteúdo do edital.",
-  items: ["Português"],
+  slug: "anpd-direito",
+  title: "Especialista em Regulação de Proteção de Dados — Direito",
+  cargo: "Cargo 2 — Direito",
+  orgao: "ANPD",
+  edital: "Edital nº 1/2026",
+  banca: "Cebraspe",
+  area: "tribunais",
+  price: "R$ 97",
+  questions: 120,
+  chapters: 10,
+  simulations: 2,
+  summary: "Conteúdo oficial do edital.",
+  items: ["Língua Portuguesa", "Direito Constitucional"],
   hotmartUrl: "https://pay.hotmart.com/exemplo",
 };
 
 describe("validatePublish", () => {
   it("aceita uma apostila válida e normaliza o preço numérico", () => {
-    const result = validatePublish({ ...valid, price: 47 });
+    const result = validatePublish({ ...valid, price: 97 });
     assert.equal(result.ok, true);
-    if (result.ok) assert.equal(result.value.price, "R$ 47");
+    if (result.ok) assert.equal(result.value.price, "R$ 97");
   });
 
   it("recusa slug, área e link inseguros", () => {

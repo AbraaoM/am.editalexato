@@ -2,9 +2,8 @@ import { createServerFn } from "@tanstack/react-start";
 import { authMiddleware } from "@/lib/auth/middleware";
 
 /**
- * A vitrine pública lê só src/data/catalog.ts (a apostila real de Jandira).
- * O catálogo no banco não alimenta mais as páginas públicas: o banco de produção
- * pode ter linhas antigas de teste, que não devem aparecer para o público.
+ * A vitrine pública lê só src/config/anpd.ts e src/data/catalog.ts.
+ * O catálogo no banco não alimenta as páginas públicas.
  */
 export const publishInterno = createServerFn({ method: "POST" })
   .validator((input: unknown) => input)

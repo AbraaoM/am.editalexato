@@ -5,6 +5,7 @@
   --color-paper: #f5f2eb;
   --color-ink: #0a0a0a;
   --color-accent: #c1121f;
+  --color-box: #fff9f9;
   --color-rule: #d9d3c7;
   --color-muted: #5c574e;
   --font-sans: "Inter Variable", Inter, Helvetica, Arial, sans-serif;
@@ -15,6 +16,7 @@
   html {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    color-scheme: light;
   }
 
   body {

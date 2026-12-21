@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { GROK_PROVIDERS, signIn } from "@/lib/auth/client";
 import { SignInGate, UserButton } from "@/lib/auth/gates";
 import { EmailAuth } from "@/components/email-auth";
@@ -176,9 +176,9 @@ function Editor() {
       </form>
       {message ? <p className="mt-4 text-sm font-bold">{message}</p> : null}
       {slug ? (
-        <Link to="/apostila/$slug" params={{ slug }} className="mt-2 inline-flex text-sm font-bold underline">
-          Abrir /apostila/{slug}
-        </Link>
+        <a href={`/${slug}`} className="mt-2 inline-flex text-sm font-bold underline">
+          Abrir /{slug}
+        </a>
       ) : null}
     </main>
   );
