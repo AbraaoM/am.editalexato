@@ -151,10 +151,18 @@ export function AnpdSalesPage({ cargo }: { cargo: AnpdCargo }) {
               <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
                 <BotaoHotmart
                   url={cargo.hotmartUrl}
+                  cargoSlug={cargo.slug}
                   label={`Comprar apostila Cargo ${cargo.numero}`}
                   fallbackHref="#avisos"
                   fallbackLabel="Avise-me quando o checkout abrir"
                 />
+                <a
+                  href="#avisos"
+                  className="inline-flex min-h-12 items-center justify-center gap-2 border-2 border-ink bg-paper px-5 text-sm font-bold tracking-wide text-ink uppercase transition-colors duration-200 hover:bg-ink hover:text-paper"
+                >
+                  <Download className="size-4" aria-hidden="true" />
+                  Amostra grátis (PDF)
+                </a>
                 {cargo.amostraPdfUrl && (
                   <a
                     href={cargo.amostraPdfUrl}

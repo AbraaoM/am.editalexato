@@ -4,6 +4,8 @@ import { ANPD_CARGOS, ANPD_CONCURSO, ANPD_CONHECIMENTOS_BASICOS } from "@/config
 import { SITE_URL, absoluteUrl } from "@/config/launch";
 import { FRENTES_EDITORIAIS, SLOGAN } from "@/data/catalog";
 import { AvisoLegal, Masthead, SiteFooter } from "@/components/site-frame";
+import { FormOptin } from "@/components/form-optin";
+import { LEAD_SLUG_HOME } from "@/data/catalog";
 
 const HOME_TITLE = "EditalExato · Apostilas por cargo — Concurso ANPD 2026/2027 (Cebraspe)";
 const HOME_DESCRIPTION =
@@ -169,6 +171,13 @@ function Home() {
             <div className="mt-8 border-l-4 border-accent bg-box px-5 py-4">
               <AvisoLegal className="font-bold text-ink" />
             </div>
+          </div>
+        </section>
+
+        {/* Amostra grátis em PDF */}
+        <section className="border-t-2 border-ink">
+          <div className="mx-auto w-full max-w-5xl px-5 py-12">
+            <FormOptin slug={LEAD_SLUG_HOME} source="home" />
           </div>
         </section>
       </main>

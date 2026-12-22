@@ -41,6 +41,9 @@ export const FRENTES_EDITORIAIS: readonly FrenteEditorial[] = [
 
 export { ANPD_CARGOS, getAnpdCargo, type AnpdCargo };
 
+/** Slug usado pelo formulário de amostra grátis da home (não é um cargo específico). */
+export const LEAD_SLUG_HOME = "anpd-amostra-gratis";
+
 export function isValidLeadSlug(slug: string): boolean {
-  return Boolean(getAnpdCargo(slug));
+  return slug === LEAD_SLUG_HOME || Boolean(getAnpdCargo(slug));
 }

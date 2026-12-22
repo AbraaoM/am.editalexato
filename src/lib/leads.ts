@@ -1,4 +1,5 @@
 import { isValidLeadSlug } from "../data/catalog.ts";
+import { AMOSTRA_PDF_URL } from "../config/launch.ts";
 
 /** Validação e gravação do opt-in de e-mail. Sem dependência de banco aqui, para testar isolado. */
 
@@ -66,11 +67,11 @@ export type LeadStore = {
   insert(lead: LeadInput): Promise<boolean>;
 };
 
-export type LeadResult = { status: number; body: { ok: boolean; message: string } };
+export type LeadResult = { status: number; body: { ok: boolean; message: string; sampleUrl?: string } };
 
 export const MSG = {
-  criado: "Pronto. Seu e-mail foi cadastrado para receber os avisos.",
-  repetido: "Este e-mail já está cadastrado para receber os avisos.",
+  criado: "Pronto. Sua amostra grátis em PDF está liberada abaixo.",
+  repetido: "Este e-mail já está cadastrado. Sua amostra grátis em PDF está liberada abaixo.",
   indisponivel: "Não foi possível cadastrar agora. Tente de novo mais tarde.",
 } as const;
 
@@ -78,12 +79,12 @@ export async function handleLead(body: unknown, store: LeadStore): Promise<LeadR
   const checked = validateLeadPayload(body);
   if (!checked.ok) return { status: 400, body: { ok: false, message: checked.message } };
   // Robô: responde como sucesso, sem gravar nada.
-  if (checked.spam) return { status: 200, body: { ok: true, message: MSG.criado } };
+  if (checked.spam) return { status: 200, body: { ok: true, message: MSG.criado, sampleUrl: AMOSTRA_PDF_URL } };
   try {
     const inserted = await store.insert(checked.value);
     return inserted
-      ? { status: 201, body: { ok: true, message: MSG.criado } }
-      : { status: 200, body: { ok: true, message: MSG.repetido } };
+      ? { status: 201, body: { ok: true, message: MSG.criado, sampleUrl: AMOSTRA_PDF_URL } }
+      : { status: 200, body: { ok: true, message: MSG.repetido, sampleUrl: AMOSTRA_PDF_URL } };
   } catch {
     return { status: 503, body: { ok: false, message: MSG.indisponivel } };
   }

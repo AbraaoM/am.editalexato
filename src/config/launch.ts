@@ -16,7 +16,7 @@
 
 const FALLBACK = {
   siteUrl: "https://editalexato.vercel.app",
-  autor: "[Autor a definir]",
+  autor: "Equipe Editorial EditalExato",
   lgpdControladorNome: "[Controlador a definir: nome ou razão social]",
   lgpdControladorDoc: "[CPF/CNPJ e endereço a definir]",
   lgpdContatoEmail: "[E-mail de contato para assuntos de privacidade a definir]",
@@ -66,6 +66,15 @@ export const LGPD = {
 /** Texto do controlador usado em /privacidade e /termos. */
 export const CONTROLADOR = `${LGPD.controladorNome}, ${LGPD.controladorDoc}`;
 export const CONTATO_PRIVACIDADE = LGPD.contatoEmail;
+
+/** Amostra grátis em PDF (arquivo estático em public/amostras). Entregue após o opt-in em /api/leads. */
+export const AMOSTRA_PDF_URL = "/amostras/EditalExato_AmostraGratis_ANPD_2026.pdf";
+
+/**
+ * ID do Meta Pixel (somente números). Vazio = pixel desligado: nenhum script é injetado
+ * e todas as funções de rastreamento viram no-op.
+ */
+export const META_PIXEL_ID = readPublicEnv("NEXT_PUBLIC_META_PIXEL_ID") ?? "";
 
 /** Monta URL absoluta a partir de um caminho do site. */
 export function absoluteUrl(path: string): string {

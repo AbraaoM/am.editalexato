@@ -25,7 +25,7 @@ describe("configuração central", () => {
   it("o botão de compra aponta para a Hotmart e não para o fallback de lead", () => {
     const botao = readFileSync(new URL("../components/botao-hotmart.tsx", import.meta.url), "utf8");
     const pagina = readFileSync(new URL("../components/anpd-sales-page.tsx", import.meta.url), "utf8");
-    assert.match(botao, /if \(url\)[\s\S]*href=\{url\}/);
+    assert.match(botao, /if \(url\)[\s\S]*href=\{href \|\| url\}/);
     assert.match(pagina, /url=\{cargo\.hotmartUrl\}/);
     for (const cargo of ANPD_CARGOS) {
       assert.ok(cargo.hotmartUrl.startsWith("https://pay.hotmart.com/"), cargo.slug);
