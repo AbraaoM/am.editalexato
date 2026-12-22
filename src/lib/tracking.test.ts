@@ -1,0 +1,219 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { describe, it } from "node:test";
+import {
+  buildHotmartCheckoutUrl,
+  captureUtms,
+  initMetaPixel,
+  loadStoredUtms,
+  normalizePixelId,
+  readUtmsFromSearch,
+  sanitizeTrackingValue,
+  trackPixelEvent,
+  UTM_STORAGE_KEY,
+} from "./tracking.ts";
+import { parseTrackPayload } from "./track-event.ts";
+import { AUTOR } from "../config/launch.ts";
+import { handleLead, type LeadStore } from "./leads.ts";
+import { LEAD_SLUG_HOME, isValidLeadSlug } from "../data/catalog.ts";
+
+function memoria(): Storage & { data: Map<string, string> } {
+  const data = new Map<string, string>();
+  return {
+    data,
+    get length() {
+      return data.size;
+    },
+    clear: () => data.clear(),
+    key: (i: number) => [...data.keys()][i] ?? null,
+    getItem: (k: string) => data.get(k) ?? null,
+    setItem: (k: string, v: string) => void data.set(k, v),
+    removeItem: (k: string) => void data.delete(k),
+  };
+}
+
+const CARGO3 = "https://pay.hotmart.com/R109113454I";
+
+describe("responsável editorial", () => {
+  it("mostra Equipe Editorial EditalExato e não há mais 'Autor a definir'", () => {
+    assert.equal(AUTOR, "Equipe Editorial EditalExato");
+    const launch = readFileSync(new URL("../config/launch.ts", import.meta.url), "utf8");
+    const pagina = readFileSync(new URL("../components/anpd-sales-page.tsx", import.meta.url), "utf8");
+    assert.doesNotMatch(launch, /Autor a definir/);
+    assert.doesNotMatch(pagina, /Autor a definir/);
+    assert.match(pagina, /Responsável editorial: \{AUTOR\}/);
+  });
+});
+
+describe("amostra grátis no /api/leads", () => {
+  const store: LeadStore = { insert: async () => true };
+  it("devolve sampleUrl do PDF após cadastro válido", async () => {
+    const r = await handleLead({ email: "a@exemplo.com", consent: true, slug: "anpd-direito" }, store);
+    assert.equal(r.status, 201);
+    assert.equal(r.body.sampleUrl, "/amostras/EditalExato_AmostraGratis_ANPD_2026.pdf");
+  });
+  it("devolve sampleUrl também quando o e-mail já estava cadastrado", async () => {
+    const r = await handleLead(
+      { email: "a@exemplo.com", consent: true, slug: LEAD_SLUG_HOME },
+      { insert: async () => false },
+    );
+    assert.equal(r.status, 200);
+    assert.equal(r.body.sampleUrl, "/amostras/EditalExato_AmostraGratis_ANPD_2026.pdf");
+  });
+  it("não devolve sampleUrl em erro de validação", async () => {
+    const r = await handleLead({ email: "x", consent: true, slug: "anpd-direito" }, store);
+    assert.equal(r.status, 400);
+    assert.equal(r.body.sampleUrl, undefined);
+  });
+  it("aceita o slug da home e o PDF existe em public/", () => {
+    assert.equal(isValidLeadSlug(LEAD_SLUG_HOME), true);
+    const pdf = readFileSync(new URL("../../public/amostras/EditalExato_AmostraGratis_ANPD_2026.pdf", import.meta.url));
+    assert.equal(pdf.subarray(0, 5).toString(), "%PDF-");
+    assert.ok(pdf.length > 10_000 && pdf.length < 2_000_000);
+  });
+});
+
+describe("UTMs e checkout Hotmart", () => {
+  it("lê e sanitiza as UTMs da query string", () => {
+    const utms = readUtmsFromSearch("?utm_source=instagram&utm_medium=social&utm_campaign=Lancamento%20ANPD&utm_content=reel<script>&x=1");
+    assert.deepEqual(utms, {
+      utm_source: "instagram",
+      utm_medium: "social",
+      utm_campaign: "Lancamento-ANPD",
+      utm_content: "reelscript",
+    });
+    assert.equal(sanitizeTrackingValue("  a b&c=d "), "a-bcd");
+  });
+
+  it("guarda as UTMs na sessão e mantém ao navegar para página sem UTM", () => {
+    const s = memoria();
+    const first = captureUtms("?utm_source=instagram&utm_campaign=lote1", s);
+    assert.equal(first.utm_source, "instagram");
+    assert.ok(s.data.has(UTM_STORAGE_KEY));
+    const later = captureUtms("", s);
+    assert.deepEqual(later, { utm_source: "instagram", utm_campaign: "lote1" });
+    const novo = captureUtms("?utm_source=google", s);
+    assert.deepEqual(novo, { utm_source: "google" });
+    assert.deepEqual(loadStoredUtms(s), { utm_source: "google" });
+  });
+
+  it("monta src/sck com cargo + UTMs", () => {
+    const url = new URL(
+      buildHotmartCheckoutUrl(CARGO3, "anpd-qualquer-formacao", {
+        utm_source: "instagram",
+        utm_medium: "social",
+        utm_campaign: "lote1",
+        utm_content: "reel2",
+      }),
+    );
+    assert.equal(url.origin + url.pathname, CARGO3);
+    assert.equal(url.searchParams.get("src"), "instagram|social");
+    assert.equal(url.searchParams.get("sck"), "anpd-qualquer-formacao|lote1|reel2");
+  });
+
+  it("sem UTMs, identifica o site e o cargo", () => {
+    const url = new URL(buildHotmartCheckoutUrl(CARGO3, "anpd-qualquer-formacao", {}));
+    assert.equal(url.searchParams.get("src"), "site");
+    assert.equal(url.searchParams.get("sck"), "anpd-qualquer-formacao");
+  });
+
+  it("preserva parâmetros que já existem no link da Hotmart", () => {
+    const url = new URL(
+      buildHotmartCheckoutUrl(CARGO3 + "?off=abc&src=afiliado", "anpd-qualquer-formacao", { utm_source: "ig" }),
+    );
+    assert.equal(url.searchParams.get("off"), "abc");
+    assert.equal(url.searchParams.get("src"), "afiliado");
+    assert.equal(url.searchParams.get("sck"), "anpd-qualquer-formacao");
+  });
+
+  it("não altera link que não é checkout https da Hotmart", () => {
+    assert.equal(buildHotmartCheckoutUrl("", "x"), "");
+    assert.equal(buildHotmartCheckoutUrl("#avisos", "x"), "#avisos");
+    assert.equal(buildHotmartCheckoutUrl("https://exemplo.com/p", "x"), "https://exemplo.com/p");
+  });
+
+  it("o botão mantém o href base da Hotmart no SSR", () => {
+    const botao = readFileSync(new URL("../components/botao-hotmart.tsx", import.meta.url), "utf8");
+    assert.match(botao, /useState\(url\)/);
+    assert.match(botao, /href=\{href \|\| url\}/);
+  });
+});
+
+describe("Meta Pixel", () => {
+  it("só aceita ID numérico", () => {
+    assert.equal(normalizePixelId(""), "");
+    assert.equal(normalizePixelId(undefined), "");
+    assert.equal(normalizePixelId("abc"), "");
+    assert.equal(normalizePixelId("1234567890"), "1234567890");
+  });
+
+  it("sem ID (ou no servidor) é no-op e não injeta script", () => {
+    assert.equal(initMetaPixel(""), false);
+    assert.equal(initMetaPixel(undefined), false);
+    assert.equal(trackPixelEvent("Lead"), false);
+  });
+
+  it("com ID válido carrega o script e dispara init, PageView e eventos", () => {
+    const appended: { src?: string; async?: boolean }[] = [];
+    const fakeScript = {
+      set src(v: string) {
+        appended.push({ src: v });
+      },
+      set async(_v: boolean) {},
+      setAttribute() {},
+    };
+    const g = globalThis as Record<string, unknown>;
+    const prevWindow = g.window;
+    const prevDocument = g.document;
+    const win: Record<string, unknown> = {};
+    g.window = win;
+    g.document = {
+      createElement: () => fakeScript,
+      getElementsByTagName: () => [{ parentNode: { insertBefore: () => undefined } }],
+      head: { appendChild: () => undefined },
+    };
+    try {
+      assert.equal(initMetaPixel(""), false);
+      assert.equal(appended.length, 0);
+      assert.equal(initMetaPixel("1234567890"), true);
+      assert.equal(appended[0]?.src, "https://connect.facebook.net/en_US/fbevents.js");
+      const fbq = win.fbq as { queue: unknown[][] };
+      assert.deepEqual(fbq.queue[0], ["init", "1234567890"]);
+      assert.deepEqual(fbq.queue[1], ["track", "PageView"]);
+      assert.equal(
+        trackPixelEvent("InitiateCheckout", { content_name: "anpd-direito", value: 49, currency: "BRL" }),
+        true,
+      );
+      assert.deepEqual(fbq.queue[2], [
+        "track",
+        "InitiateCheckout",
+        { content_name: "anpd-direito", value: 49, currency: "BRL" },
+      ]);
+    } finally {
+      g.window = prevWindow;
+      g.document = prevDocument;
+    }
+  });
+});
+
+describe("/api/track", () => {
+  it("aceita clique de checkout válido e sanitiza", () => {
+    const r = parseTrackPayload({
+      event: "checkout_click",
+      cargo: "anpd-direito",
+      src: "instagram|social",
+      sck: "anpd-direito|lote1",
+      path: "/anpd-direito",
+      utms: { utm_source: "instagram", utm_medium: "social" },
+    });
+    assert.ok(r);
+    assert.equal(r?.cargo, "anpd-direito");
+    assert.equal(r?.sck, "anpd-direito|lote1");
+    assert.equal(r?.utms.utm_source, "instagram");
+  });
+  it("recusa evento ou cargo desconhecido", () => {
+    assert.equal(parseTrackPayload(null), null);
+    assert.equal(parseTrackPayload({ event: "outro", cargo: "anpd-direito" }), null);
+    assert.equal(parseTrackPayload({ event: "checkout_click", cargo: "x" }), null);
+  });
+});

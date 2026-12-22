@@ -3,6 +3,7 @@ import { AuthProvider } from "@/lib/auth/provider";
 import { PreviewHostBridge } from "@/components/preview-host-bridge";
 import appCss from "../styles.css?url";
 import { SITE_URL } from "@/config/launch";
+import { TrackingProvider } from "@/components/tracking-provider";
 
 const APP_NAME = "EditalExato";
 
@@ -37,6 +38,7 @@ export const Route = createRootRoute({
       </head>
       <body className="bg-paper text-ink antialiased">
         <PreviewHostBridge />
+        <TrackingProvider />
         <AuthProvider>
           <Outlet />
         </AuthProvider>

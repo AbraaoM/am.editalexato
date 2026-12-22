@@ -22,6 +22,7 @@ import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TermosRouteImport } from './routes/termos'
 import { Route as ApiLeadsRouteImport } from './routes/api/leads'
 import { Route as ApiMcpRouteImport } from './routes/api/mcp'
+import { Route as ApiTrackRouteImport } from './routes/api/track'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 
 const IndexRoute = IndexRouteImport.update({
@@ -90,6 +91,11 @@ const ApiMcpRoute = ApiMcpRouteImport.update({
   path: '/api/mcp',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiTrackRoute = ApiTrackRouteImport.update({
+  id: '/api/track',
+  path: '/api/track',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   id: '/api/auth/$',
   path: '/api/auth/$',
@@ -110,6 +116,7 @@ export interface FileRoutesByFullPath {
   '/termos': typeof TermosRoute
   '/api/leads': typeof ApiLeadsRoute
   '/api/mcp': typeof ApiMcpRoute
+  '/api/track': typeof ApiTrackRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
 }
 export interface FileRoutesByTo {
@@ -126,6 +133,7 @@ export interface FileRoutesByTo {
   '/termos': typeof TermosRoute
   '/api/leads': typeof ApiLeadsRoute
   '/api/mcp': typeof ApiMcpRoute
+  '/api/track': typeof ApiTrackRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
 }
 export interface FileRoutesById {
@@ -143,6 +151,7 @@ export interface FileRoutesById {
   '/termos': typeof TermosRoute
   '/api/leads': typeof ApiLeadsRoute
   '/api/mcp': typeof ApiMcpRoute
+  '/api/track': typeof ApiTrackRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
 }
 export interface FileRouteTypes {
@@ -161,6 +170,7 @@ export interface FileRouteTypes {
     | '/termos'
     | '/api/leads'
     | '/api/mcp'
+    | '/api/track'
     | '/api/auth/$'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -177,6 +187,7 @@ export interface FileRouteTypes {
     | '/termos'
     | '/api/leads'
     | '/api/mcp'
+    | '/api/track'
     | '/api/auth/$'
   id:
     | '__root__'
@@ -193,6 +204,7 @@ export interface FileRouteTypes {
     | '/termos'
     | '/api/leads'
     | '/api/mcp'
+    | '/api/track'
     | '/api/auth/$'
   fileRoutesById: FileRoutesById
 }
@@ -210,6 +222,7 @@ export interface RootRouteChildren {
   TermosRoute: typeof TermosRoute
   ApiLeadsRoute: typeof ApiLeadsRoute
   ApiMcpRoute: typeof ApiMcpRoute
+  ApiTrackRoute: typeof ApiTrackRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
 }
 
@@ -306,6 +319,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiMcpRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/track': {
+      id: '/api/track'
+      path: '/api/track'
+      fullPath: '/api/track'
+      preLoaderRoute: typeof ApiTrackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/auth/$': {
       id: '/api/auth/$'
       path: '/api/auth/$'
@@ -330,6 +350,7 @@ const rootRouteChildren: RootRouteChildren = {
   TermosRoute: TermosRoute,
   ApiLeadsRoute: ApiLeadsRoute,
   ApiMcpRoute: ApiMcpRoute,
+  ApiTrackRoute: ApiTrackRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
 }
 export const routeTree = rootRouteImport
