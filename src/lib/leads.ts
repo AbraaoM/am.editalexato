@@ -1,4 +1,4 @@
-import { getApostila } from "../data/catalog.ts";
+import { isValidLeadSlug } from "../data/catalog.ts";
 
 /** Validação e gravação do opt-in de e-mail. Sem dependência de banco aqui, para testar isolado. */
 
@@ -45,11 +45,11 @@ export function validateLeadPayload(body: unknown): LeadValidation {
     return { ok: false, message: "Para receber os avisos, marque a autorização." };
   }
 
-  if (typeof data.slug !== "string" || !data.slug || data.slug.length > SLUG_MAX || !getApostila(data.slug)) {
-    return { ok: false, message: "Apostila não encontrada." };
+  if (typeof data.slug !== "string" || !data.slug || data.slug.length > SLUG_MAX || !isValidLeadSlug(data.slug)) {
+    return { ok: false, message: "Cargo não encontrado." };
   }
 
-  let source = "pagina-apostila";
+  let source = "pagina-anpd";
   if (typeof data.source === "string" && data.source.trim()) {
     const s = data.source.trim();
     if (s.length > SOURCE_MAX || !/^[a-z0-9_-]+$/i.test(s)) {

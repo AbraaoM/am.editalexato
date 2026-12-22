@@ -1,0 +1,312 @@
+import { Link } from "@tanstack/react-router";
+import { ArrowLeft, ArrowUpRight, Download } from "lucide-react";
+import {
+  ANPD_CARGOS,
+  ANPD_CONCURSO,
+  ANPD_CONHECIMENTOS_BASICOS,
+  type AnpdCargo,
+  type MateriaOficial,
+} from "@/config/anpd";
+import { AUTOR } from "@/config/launch";
+import { SLOGAN } from "@/data/catalog";
+import { BotaoHotmart } from "@/components/botao-hotmart";
+import { Capa } from "@/components/capa";
+import { FormOptin } from "@/components/form-optin";
+import { AvisoLegal, Masthead, SiteFooter } from "@/components/site-frame";
+
+function ListaMaterias({
+  titulo,
+  subtitulo,
+  materias,
+  prefixo,
+}: {
+  titulo: string;
+  subtitulo: string;
+  materias: MateriaOficial[];
+  prefixo: string;
+}) {
+  return (
+    <div>
+      <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
+        <h3 className="text-lg font-bold tracking-tight uppercase">{titulo}</h3>
+        <p className="text-xs font-bold tracking-wide text-muted uppercase">{subtitulo}</p>
+      </div>
+      <div className="mt-4 divide-y-2 divide-ink border-2 border-ink bg-box">
+        {materias.map((m, idx) => (
+          <details key={m.nome} open={idx === 0} className="group">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-left hover:bg-paper">
+              <div>
+                <p className="text-xs font-bold text-accent uppercase">
+                  {prefixo} {String(idx + 1).padStart(2, "0")}
+                </p>
+                <p className="mt-0.5 text-sm font-bold text-ink uppercase sm:text-base">{m.nome}</p>
+              </div>
+              <span className="shrink-0 border border-ink px-2 py-1 text-xs font-bold tabular-nums uppercase">
+                {m.topicos.length} itens
+              </span>
+            </summary>
+            <ul className="space-y-2 border-t border-rule bg-paper px-5 py-4 text-sm leading-relaxed text-ink">
+              {m.topicos.map((topico, tIdx) => (
+                <li key={`${idx}-${tIdx}`} className="border-l-2 border-rule pl-3 text-pretty">
+                  {topico}
+                </li>
+              ))}
+            </ul>
+          </details>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export function AnpdSalesPage({ cargo }: { cargo: AnpdCargo }) {
+  const outrosCargos = ANPD_CARGOS.filter((c) => c.slug !== cargo.slug);
+  const totalMaterias = ANPD_CONHECIMENTOS_BASICOS.length + cargo.materiasEspecificas.length;
+
+  const fichaConcurso: [string, string][] = [
+    ["Órgão", ANPD_CONCURSO.orgao],
+    ["Edital oficial", ANPD_CONCURSO.edital],
+    ["Banca organizadora", ANPD_CONCURSO.banca],
+    ["Cargo", `${ANPD_CONCURSO.cargoGeral} — ${cargo.tituloCompleto}`],
+    ["Remuneração inicial", `${ANPD_CONCURSO.remuneracao} (${ANPD_CONCURSO.jornada})`],
+    ["Lotação", ANPD_CONCURSO.lotacao],
+    [
+      "Vagas do cargo",
+      `${cargo.vagasImediatas} imediatas (AC: ${cargo.vagasDetalhe.ac}, PcD: ${cargo.vagasDetalhe.pcd}, PP: ${cargo.vagasDetalhe.pp}, PI: ${cargo.vagasDetalhe.pi || "CR"}, PQ: ${cargo.vagasDetalhe.pq || "CR"}) · limite de aprovados: ${cargo.limiteAprovados}`,
+    ],
+    ["Requisito de formação", cargo.requisito],
+    ["Inscrições", `${ANPD_CONCURSO.inscricoes} (horário de Brasília, pela internet)`],
+    ["Taxa de inscrição", `${ANPD_CONCURSO.taxaInscricao} · pagamento ${ANPD_CONCURSO.pagamentoTaxa} (isenção: ${ANPD_CONCURSO.isencao})`],
+    ["Locais de prova", `Divulgação prevista em ${ANPD_CONCURSO.locaisProva}`],
+    ["Provas objetiva e discursiva", ANPD_CONCURSO.aplicacaoProva],
+    ["Estrutura da objetiva", ANPD_CONCURSO.provaObjetiva],
+    ["Estrutura da discursiva", ANPD_CONCURSO.provaDiscursiva],
+    ["Avaliação de títulos", ANPD_CONCURSO.avaliacaoTitulos],
+    ["2ª etapa", ANPD_CONCURSO.segundaEtapa],
+    ["Validade do concurso", ANPD_CONCURSO.validade],
+  ];
+
+  return (
+    <div className="flex min-h-screen flex-col">
+      <Masthead compact />
+      <main className="flex-1">
+        {/* Navegação de volta e troca rápida de cargo */}
+        <div className="border-b border-rule bg-paper">
+          <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-5 py-3 text-xs font-bold uppercase">
+            <Link to="/" className="inline-flex min-h-10 items-center gap-1.5 text-ink hover:text-accent">
+              <ArrowLeft className="size-4" aria-hidden="true" />
+              Todos os cargos ANPD
+            </Link>
+            <div className="flex flex-wrap items-center gap-2">
+              {ANPD_CARGOS.map((c) => (
+                <Link
+                  key={c.slug}
+                  to={c.rota}
+                  className={
+                    c.slug === cargo.slug
+                      ? "border border-ink bg-ink px-2.5 py-1.5 text-paper"
+                      : "border border-ink px-2.5 py-1.5 text-ink hover:bg-box"
+                  }
+                >
+                  Cargo {c.numero}
+                </Link>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Hero + Bloco de compra */}
+        <section className="mx-auto grid w-full max-w-5xl gap-10 px-5 pt-10 pb-12 sm:pt-14 md:grid-cols-[1fr_auto] md:items-start">
+          <div>
+            <p className="text-xs font-bold tracking-widest text-accent uppercase">
+              {SLOGAN} · Frente {cargo.frente}
+            </p>
+            <h1 className="mt-3 text-3xl leading-none font-bold tracking-tight uppercase text-balance sm:text-5xl">
+              ANPD 2026/2027 · {cargo.tituloCompleto}
+            </h1>
+            <p className="mt-4 max-w-2xl text-base leading-relaxed text-pretty sm:text-lg">
+              Apostila dedicada ao cargo de{" "}
+              <span className="font-bold">
+                {ANPD_CONCURSO.cargoGeral} — {cargo.nome}
+              </span>
+              , organizada item por item pelo conteúdo programático oficial do {ANPD_CONCURSO.edital}.
+            </p>
+            <p className="mt-3 text-sm text-muted">
+              Banca {ANPD_CONCURSO.banca} · {ANPD_CONCURSO.remuneracao} · {cargo.vagasImediatas} vagas imediatas + CR
+              até {cargo.limiteAprovados} · prova em {ANPD_CONCURSO.dataProva} nas 27 capitais
+            </p>
+
+            {/* Bloco de compra conectado a src/config/anpd.ts */}
+            <div className="mt-8 border-2 border-ink bg-box p-5 sm:p-6">
+              <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-rule pb-4">
+                <div>
+                  <p className="text-xs font-bold tracking-widest text-accent uppercase">
+                    {cargo.hotmartUrl ? "Checkout aberto na Hotmart" : "Lançamento em preparação"}
+                  </p>
+                  <p className="mt-1 text-2xl font-bold tabular-nums">{cargo.preco}</p>
+                </div>
+                <p className="text-xs text-muted">Responsável editorial: {AUTOR}</p>
+              </div>
+
+              <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+                <BotaoHotmart
+                  url={cargo.hotmartUrl}
+                  label={`Comprar apostila Cargo ${cargo.numero}`}
+                  fallbackHref="#avisos"
+                  fallbackLabel="Avise-me quando o checkout abrir"
+                />
+                {cargo.amostraPdfUrl && (
+                  <a
+                    href={cargo.amostraPdfUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-12 items-center justify-center gap-2 border-2 border-ink bg-paper px-5 text-sm font-bold tracking-wide text-ink uppercase transition-colors duration-200 hover:bg-ink hover:text-paper"
+                  >
+                    <Download className="size-4" aria-hidden="true" />
+                    Baixar amostra grátis (PDF)
+                  </a>
+                )}
+              </div>
+
+              {!cargo.hotmartUrl && (
+                <p className="mt-4 text-xs leading-relaxed text-muted">
+                  O link de checkout da Hotmart para o Cargo {cargo.numero} será ativado assim que a edição for
+                  publicada. Deixe seu e-mail abaixo para ser avisado na abertura e receber alertas de retificação do
+                  edital.
+                </p>
+              )}
+            </div>
+
+            {/* Disclaimer obrigatório bem visível */}
+            <div className="mt-5 border-l-4 border-accent bg-box px-4 py-3">
+              <AvisoLegal className="text-xs font-bold text-ink" />
+            </div>
+          </div>
+
+          <div className="flex justify-center md:justify-end">
+            <Capa
+              cargo={cargo.tituloCompleto}
+              orgao={ANPD_CONCURSO.orgaoCurto}
+              concurso={ANPD_CONCURSO.editalCurto}
+              banca={ANPD_CONCURSO.banca}
+              escolaridade={cargo.escolaridadeCurta}
+              prova={ANPD_CONCURSO.dataProva}
+            />
+          </div>
+        </section>
+
+        {/* Números oficiais do cargo */}
+        <section className="mx-auto w-full max-w-5xl px-5 pb-12">
+          <dl className="grid grid-cols-2 gap-px bg-ink sm:grid-cols-4">
+            {[
+              [ANPD_CONCURSO.remuneracao, "remuneração inicial (40h)"],
+              [`${cargo.vagasImediatas} + CR`, `vagas imediatas (até ${cargo.limiteAprovados} aprovados)`],
+              [ANPD_CONCURSO.dataProva, "prova objetiva e discursiva (27 capitais)"],
+              [`${totalMaterias} matérias`, "5 básicas + específicas do edital"],
+            ].map(([valor, rotulo]) => (
+              <div key={rotulo} className="bg-box px-4 py-4">
+                <dt className="text-xl font-bold tracking-tight tabular-nums sm:text-2xl">{valor}</dt>
+                <dd className="mt-1 text-xs text-muted">{rotulo}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+
+        {/* Ficha oficial do concurso e do cargo */}
+        <section className="border-t-2 border-ink">
+          <div className="mx-auto w-full max-w-5xl px-5 py-12">
+            <p className="text-xs font-bold tracking-widest text-accent uppercase">Dados oficiais do edital</p>
+            <h2 className="mt-2 text-2xl font-bold tracking-tight uppercase sm:text-3xl">
+              Ficha do concurso e do {cargo.tituloCompleto}
+            </h2>
+            <p className="mt-2 text-sm text-muted">
+              Informações conferidas no {ANPD_CONCURSO.edital}. Consulte sempre a{" "}
+              <a
+                href={ANPD_CONCURSO.paginaOficial}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-bold text-ink underline hover:text-accent"
+              >
+                página oficial do Cebraspe
+              </a>
+              .
+            </p>
+
+            <dl className="mt-6 divide-y divide-rule border-2 border-ink bg-box">
+              {fichaConcurso.map(([rotulo, valor]) => (
+                <div key={rotulo} className="grid gap-1 px-5 py-3.5 sm:grid-cols-[15rem_1fr] sm:gap-4">
+                  <dt className="text-xs font-bold tracking-wide text-muted uppercase">{rotulo}</dt>
+                  <dd className="text-sm leading-relaxed text-ink">{valor}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </section>
+
+        {/* Conteúdo programático oficial completo */}
+        <section className="border-t-2 border-ink">
+          <div className="mx-auto w-full max-w-5xl px-5 py-12">
+            <p className="text-xs font-bold tracking-widest text-accent uppercase">Item 17 do Edital nº 1 – ANPD</p>
+            <h2 className="mt-2 text-2xl font-bold tracking-tight uppercase sm:text-3xl">
+              Conteúdo programático oficial completo
+            </h2>
+            <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted">
+              Todos os tópicos abaixo reproduzem o conteúdo programático oficial da banca {ANPD_CONCURSO.banca} para o{" "}
+              {cargo.tituloCompleto}: 5 matérias de Conhecimentos Básicos (P1, 50 itens) e{" "}
+              {cargo.materiasEspecificas.length} matérias de Conhecimentos Específicos (P2, 70 itens).
+            </p>
+
+            <div className="mt-8 space-y-10">
+              <ListaMaterias
+                titulo="Conhecimentos Básicos (P1 — 50 itens Certo/Errado)"
+                subtitulo="Comum aos 4 cargos · 5 matérias"
+                materias={ANPD_CONHECIMENTOS_BASICOS}
+                prefixo="Básica"
+              />
+              <ListaMaterias
+                titulo={`Conhecimentos Específicos — ${cargo.nome} (P2 — 70 itens Certo/Errado)`}
+                subtitulo={`Exclusivo do Cargo ${cargo.numero} · ${cargo.materiasEspecificas.length} matérias`}
+                materias={cargo.materiasEspecificas}
+                prefixo="Específica"
+              />
+            </div>
+          </div>
+        </section>
+
+        {/* Formulário de captura de lead */}
+        <section className="mx-auto w-full max-w-5xl px-5 pb-14">
+          <FormOptin slug={cargo.slug} source="pagina-anpd" />
+        </section>
+
+        {/* Outros cargos ANPD */}
+        <section className="border-t-2 border-ink">
+          <div className="mx-auto w-full max-w-5xl px-5 py-12">
+            <h2 className="text-xl font-bold tracking-tight uppercase">Outros cargos da ANPD 2026/2027</h2>
+            <div className="mt-5 grid gap-4 sm:grid-cols-3">
+              {outrosCargos.map((outro) => (
+                <Link
+                  key={outro.slug}
+                  to={outro.rota}
+                  className="flex flex-col justify-between border-2 border-ink bg-box p-5 transition-colors duration-200 hover:bg-paper"
+                >
+                  <div>
+                    <p className="text-xs font-bold text-accent uppercase">Cargo {outro.numero}</p>
+                    <h3 className="mt-1 text-lg font-bold uppercase">{outro.nome}</h3>
+                    <p className="mt-2 text-xs text-muted">
+                      {outro.vagasImediatas} vagas imediatas · CR até {outro.limiteAprovados}
+                    </p>
+                  </div>
+                  <span className="mt-4 inline-flex items-center gap-1 text-xs font-bold uppercase underline">
+                    Ver página do cargo
+                    <ArrowUpRight className="size-3.5" aria-hidden="true" />
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+      </main>
+      <SiteFooter />
+    </div>
+  );
+}

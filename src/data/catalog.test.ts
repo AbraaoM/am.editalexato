@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, it } from "node:test";
-import { APOSTILAS, APOSTILA_JANDIRA, AVISO_LEGAL } from "./catalog.ts";
+import { ANPD_CARGOS, AVISO_LEGAL, FRENTES_EDITORIAIS, SLOGAN } from "./catalog.ts";
 
 function arquivos(dir: string): string[] {
   return readdirSync(dir).flatMap((nome) => {
@@ -12,51 +12,29 @@ function arquivos(dir: string): string[] {
   });
 }
 
-describe("catálogo", () => {
-  it("tem só a apostila real de Jandira, com os números do material", () => {
-    assert.equal(APOSTILAS.length, 1);
-    assert.equal(APOSTILA_JANDIRA.paginas, 103);
-    assert.equal(APOSTILA_JANDIRA.questoes, 173);
-    assert.equal(APOSTILA_JANDIRA.capitulos, 24);
-    assert.equal(APOSTILA_JANDIRA.topicos, 63);
-    assert.equal(
-      APOSTILA_JANDIRA.materias.reduce((soma, m) => soma + m.questoes, 0),
-      APOSTILA_JANDIRA.questoes,
-    );
-    assert.equal(
-      APOSTILA_JANDIRA.materias.reduce((soma, m) => soma + m.capitulos.length, 0),
-      APOSTILA_JANDIRA.capitulos,
-    );
+describe("catálogo e pivô ANPD", () => {
+  it("tem as 3 frentes editoriais e os 4 cargos da ANPD", () => {
+    assert.equal(FRENTES_EDITORIAIS.length, 3);
+    assert.equal(ANPD_CARGOS.length, 4);
+    assert.equal(SLOGAN, "Material feito na medida do seu edital.");
   });
 
-  it("tem 5 questões de amostra completas, com gabarito dentro das alternativas", () => {
-    assert.equal(APOSTILA_JANDIRA.amostra.length, 5);
-    for (const q of APOSTILA_JANDIRA.amostra) {
-      assert.equal(q.alternativas.length, 5);
-      assert.ok("ABCDE".includes(q.gabarito));
-      assert.ok(q.comentario.length > 10);
-    }
-  });
-
-  it("deixa preço e autor como placeholder", () => {
-    assert.equal(APOSTILA_JANDIRA.preco, "R$ 29–39 (a definir)");
-    assert.match(APOSTILA_JANDIRA.autor, /a definir/);
-  });
-
-  it("mantém o aviso legal exato", () => {
+  it("mantém o disclaimer obrigatório exato", () => {
     assert.equal(
       AVISO_LEGAL,
-      "Material independente, sem vínculo com a banca ou o órgão. A apostila organiza o estudo e não garante aprovação. Consulte sempre o edital oficial.",
+      "Material independente, não oficial, sem vínculo com a ANPD ou Cebraspe, não garante aprovação.",
     );
   });
 
-  it("não deixa no código o catálogo fictício, contadores antigos, termos proibidos ou link genérico da Hotmart", () => {
+  it("não deixa no código menções a termos proibidos ou catálogo antigo", () => {
     const proibidos = [
+      ["Jan", "dira"].join(""),
+      ["muni", "cipal"].join(""),
+      ["Pindamon", "hangaba"].join(""),
       ["PC", "PE"].join("-"),
       "TJSP",
       "Aracaju",
       "SEDUC",
-      ["Pindamon", "hangaba"].join(""),
       "2180",
       "editais prontos",
       "hotmart.com/pt-br",

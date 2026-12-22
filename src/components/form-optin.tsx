@@ -1,88 +1,132 @@
 import { useId, useState, type FormEvent } from "react";
 import { Link } from "@tanstack/react-router";
 
-/** Formulário enxuto de opt-in: só e-mail + autorização. */
-export function FormOptin({ slug }: { slug: string }) {
-  const id = useId();
-  const [status, setStatus] = useState<{ ok: boolean; message: string } | null>(null);
-  const [enviando, setEnviando] = useState(false);
+type State =
+  | { kind: "idle" }
+  | { kind: "sending" }
+  | { kind: "ok"; message: string }
+  | { kind: "error"; message: string };
+
+type FormOptinProps = {
+  slug: string;
+  source?: string;
+  heading?: string;
+  description?: string;
+};
+
+export function FormOptin({
+  slug,
+  source = "pagina-anpd",
+  heading = "Avise-me sobre retificações do edital e novos editais",
+  description = "Só e-mail, sem cadastro longo. Avisamos se houver retificação no Edital nº 1/2026 da ANPD e quando houver novos editais.",
+}: FormOptinProps) {
+  const emailId = useId();
+  const consentId = useId();
+  const [email, setEmail] = useState("");
+  const [consent, setConsent] = useState(false);
+  const [website, setWebsite] = useState("");
+  const [state, setState] = useState<State>({ kind: "idle" });
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const form = event.currentTarget;
-    const data = new FormData(form);
-    setEnviando(true);
-    setStatus(null);
+    if (state.kind === "sending") return;
+    setState({ kind: "sending" });
     try {
-      const res = await fetch("/api/leads", {
+      const response = await fetch("/api/leads", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({
-          email: String(data.get("email") ?? ""),
-          consent: data.get("consent") === "on",
-          slug,
-          source: "pagina-apostila",
-          website: String(data.get("website") ?? ""),
-        }),
+        body: JSON.stringify({ email, consent, slug, source, website }),
       });
-      const json = (await res.json()) as { ok: boolean; message: string };
-      setStatus({ ok: Boolean(json.ok), message: json.message ?? "Não foi possível cadastrar agora." });
-      if (res.ok && json.ok) form.reset();
+      const data = (await response.json().catch(() => null)) as { ok?: boolean; message?: string } | null;
+      if (response.ok && data?.ok) {
+        setState({ kind: "ok", message: data.message || "E-mail cadastrado." });
+        setEmail("");
+        setConsent(false);
+      } else {
+        setState({ kind: "error", message: data?.message || "Não foi possível cadastrar agora." });
+      }
     } catch {
-      setStatus({ ok: false, message: "Não foi possível cadastrar agora. Tente de novo mais tarde." });
-    } finally {
-      setEnviando(false);
+      setState({ kind: "error", message: "Sem conexão. Tente de novo em instantes." });
     }
   }
 
   return (
-    <section className="mt-14 border-t-2 border-ink pt-6" aria-labelledby={`${id}-titulo`} id="avise-me">
-      <h2 id={`${id}-titulo`} className="uppercase text-2xl font-bold tracking-tight">
-        Avise-me sobre retificações e novos editais
+    <section id="avisos" aria-labelledby="avisos-heading" className="border-2 border-ink bg-box p-6 sm:p-8">
+      <p className="text-xs font-bold tracking-widest text-accent uppercase">Avisos por e-mail</p>
+      <h2 id="avisos-heading" className="mt-2 text-2xl font-bold tracking-tight uppercase">
+        {heading}
       </h2>
-      <p className="mt-2 text-sm text-muted">Só o seu e-mail. Sem nome, sem telefone.</p>
-      <form onSubmit={onSubmit} className="mt-6 max-w-xl" noValidate>
-        <label htmlFor={`${id}-email`} className="block text-xs font-bold tracking-wide uppercase">
-          E-mail
-        </label>
-        <div className="mt-2 flex flex-col gap-3 sm:flex-row">
+      <p className="mt-2 max-w-2xl text-sm leading-relaxed text-pretty text-muted">{description}</p>
+
+      <form onSubmit={onSubmit} noValidate className="mt-6 max-w-xl space-y-4">
+        <div className="sr-only" aria-hidden="true">
+          <label htmlFor={`${emailId}-site`}>Site</label>
           <input
-            id={`${id}-email`}
+            id={`${emailId}-site`}
+            name="website"
+            type="text"
+            tabIndex={-1}
+            autoComplete="off"
+            value={website}
+            onChange={(e) => setWebsite(e.target.value)}
+          />
+        </div>
+
+        <div>
+          <label htmlFor={emailId} className="block text-xs font-bold tracking-wide uppercase">
+            Seu e-mail
+          </label>
+          <input
+            id={emailId}
             name="email"
             type="email"
-            inputMode="email"
-            autoComplete="email"
             required
-            maxLength={254}
-            className="min-h-12 w-full flex-1 border-2 border-ink bg-paper px-3 text-base text-ink"
+            autoComplete="email"
+            inputMode="email"
+            placeholder="voce@exemplo.com.br"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            className="mt-2 min-h-12 w-full border-2 border-ink bg-paper px-3 text-base text-ink placeholder:text-muted focus:border-accent focus:outline-none"
           />
-          <button
-            type="submit"
-            disabled={enviando}
-            className="inline-flex min-h-12 items-center justify-center bg-ink px-6 text-sm font-bold tracking-wide text-paper uppercase disabled:opacity-70"
-          >
-            {enviando ? "Enviando…" : "Quero ser avisado"}
-          </button>
         </div>
-        {/* Honeypot anti-spam: invisível para pessoas e leitores de tela. */}
-        <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
-          <label htmlFor={`${id}-website`}>Não preencha este campo</label>
-          <input id={`${id}-website`} name="website" type="text" tabIndex={-1} autoComplete="off" />
-        </div>
-        <label className="mt-4 flex items-start gap-3 text-sm leading-relaxed">
-          <input name="consent" type="checkbox" required className="mt-1 size-5 shrink-0 accent-ink" />
+
+        <label htmlFor={consentId} className="flex items-start gap-3 text-sm leading-relaxed">
+          <input
+            id={consentId}
+            name="consent"
+            type="checkbox"
+            checked={consent}
+            onChange={(e) => setConsent(e.target.checked)}
+            className="mt-1 size-5 shrink-0 border-2 border-ink accent-accent"
+          />
           <span>
-            Aceito receber avisos sobre retificações deste edital e novos materiais do EditalExato. Posso cancelar quando
-            quiser. Veja a{" "}
+            Autorizo o EditalExato a enviar avisos sobre retificações do edital da ANPD e novos
+            editais para este e-mail. Posso cancelar quando quiser.{" "}
             <Link to="/privacidade" className="font-bold underline">
-              política de privacidade
+              Política de privacidade
             </Link>
             .
           </span>
         </label>
-        <p role="status" aria-live="polite" className={"mt-4 text-sm font-bold " + (status && !status.ok ? "text-accent" : "")}>
-          {status?.message ?? ""}
-        </p>
+
+        <button
+          type="submit"
+          disabled={state.kind === "sending"}
+          className="inline-flex min-h-12 items-center justify-center bg-ink px-6 text-sm font-bold tracking-wide text-paper uppercase transition-colors duration-200 hover:bg-accent disabled:opacity-60"
+        >
+          {state.kind === "sending" ? "Enviando..." : "Quero ser avisado"}
+        </button>
+
+        {state.kind === "ok" && (
+          <p role="status" className="border-l-4 border-ink bg-paper px-3 py-2 text-sm font-bold text-ink">
+            {state.message}
+          </p>
+        )}
+        {state.kind === "error" && (
+          <p role="alert" className="border-l-4 border-accent bg-paper px-3 py-2 text-sm font-bold text-accent">
+            {state.message}
+          </p>
+        )}
       </form>
     </section>
   );

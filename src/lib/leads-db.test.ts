@@ -12,8 +12,8 @@ describe("migration 0003_edital_leads", () => {
     await pg.exec(sql);
     const ins = `insert into edital_leads (email, slug, consent_accepted) values ($1, $2, true)
       on conflict (email, slug) do nothing returning id`;
-    const a = await pg.query(ins, ["a@exemplo.com", "jandira-auxiliar-administrativo"]);
-    const b = await pg.query(ins, ["a@exemplo.com", "jandira-auxiliar-administrativo"]);
+    const a = await pg.query(ins, ["a@exemplo.com", "anpd-direito"]);
+    const b = await pg.query(ins, ["a@exemplo.com", "anpd-direito"]);
     assert.equal(a.rows.length, 1);
     assert.equal(b.rows.length, 0);
     await assert.rejects(
