@@ -263,8 +263,8 @@ export const ANPD_CARGOS: AnpdCargo[] = [
     escolaridadeCurta: "Nível superior (qualquer área)",
     resumoEditorial:
       "Conteúdo programático completo do Cargo 1: Conhecimentos Básicos comuns (5 matérias) + Estatística, Programação e Análise de Dados, Aprendizado de Máquina, Ciência de Dados, Economia e Regulação.",
-    preco: pickPublicEnv("NEXT_PUBLIC_ANPD_CARGO1_PRECO", "A definir"),
-    hotmartUrl: normalizeHotmartUrl(pickPublicEnv("NEXT_PUBLIC_HOTMART_ANPD_CARGO1_URL", "")),
+    preco: pickPublicEnv("NEXT_PUBLIC_ANPD_CARGO1_PRECO", "R$ 49,00"),
+    hotmartUrl: normalizeHotmartUrl(pickPublicEnv("NEXT_PUBLIC_HOTMART_ANPD_CARGO1_URL", "https://pay.hotmart.com/O109113424B")),
     amostraPdfUrl: pickPublicEnv("NEXT_PUBLIC_AMOSTRA_ANPD_CARGO1_URL", ""),
     totalTopicosPrimeiroNivelEspecificos: 31,
     totalItensEspecificos: 99,
@@ -409,8 +409,8 @@ export const ANPD_CARGOS: AnpdCargo[] = [
     escolaridadeCurta: "Nível superior em Direito",
     resumoEditorial:
       "Cargo com maior oferta do concurso (25 vagas imediatas + CR até 117). Cobre Conhecimentos Básicos comuns (5 matérias) + Direito Constitucional, Administrativo, LGPD, ECA Digital e Direito Digital.",
-    preco: pickPublicEnv("NEXT_PUBLIC_ANPD_CARGO2_PRECO", "A definir"),
-    hotmartUrl: normalizeHotmartUrl(pickPublicEnv("NEXT_PUBLIC_HOTMART_ANPD_CARGO2_URL", "")),
+    preco: pickPublicEnv("NEXT_PUBLIC_ANPD_CARGO2_PRECO", "R$ 49,00"),
+    hotmartUrl: normalizeHotmartUrl(pickPublicEnv("NEXT_PUBLIC_HOTMART_ANPD_CARGO2_URL", "https://pay.hotmart.com/U109113436R")),
     amostraPdfUrl: pickPublicEnv("NEXT_PUBLIC_AMOSTRA_ANPD_CARGO2_URL", ""),
     totalTopicosPrimeiroNivelEspecificos: 44,
     totalItensEspecificos: 193,
@@ -649,8 +649,8 @@ export const ANPD_CARGOS: AnpdCargo[] = [
     escolaridadeCurta: "Nível superior (qualquer área)",
     resumoEditorial:
       "Conteúdo programático completo do Cargo 3: Conhecimentos Básicos comuns (5 matérias) + Gestão de Riscos, Governança e Conformidade, Metodologia de Pesquisa, Políticas Públicas Digitais, Gestão Pública e Direito Constitucional e Administrativo.",
-    preco: pickPublicEnv("NEXT_PUBLIC_ANPD_CARGO3_PRECO", "A definir"),
-    hotmartUrl: normalizeHotmartUrl(pickPublicEnv("NEXT_PUBLIC_HOTMART_ANPD_CARGO3_URL", "")),
+    preco: pickPublicEnv("NEXT_PUBLIC_ANPD_CARGO3_PRECO", "R$ 49,00"),
+    hotmartUrl: normalizeHotmartUrl(pickPublicEnv("NEXT_PUBLIC_HOTMART_ANPD_CARGO3_URL", "https://pay.hotmart.com/R109113454I")),
     amostraPdfUrl: pickPublicEnv("NEXT_PUBLIC_AMOSTRA_ANPD_CARGO3_URL", ""),
     totalTopicosPrimeiroNivelEspecificos: 29,
     totalItensEspecificos: 97,
@@ -794,8 +794,8 @@ export const ANPD_CARGOS: AnpdCargo[] = [
     escolaridadeCurta: "Nível superior em Computação / TI / Dados",
     resumoEditorial:
       "Conteúdo programático completo do Cargo 4: Conhecimentos Básicos comuns (5 matérias) + 10 matérias específicas de Segurança da Informação, Defesa Cibernética, Criptografia, Forense, Bancos de Dados, Desenvolvimento Web, Redes, Nuvem e Governança de TI.",
-    preco: pickPublicEnv("NEXT_PUBLIC_ANPD_CARGO4_PRECO", "A definir"),
-    hotmartUrl: normalizeHotmartUrl(pickPublicEnv("NEXT_PUBLIC_HOTMART_ANPD_CARGO4_URL", "")),
+    preco: pickPublicEnv("NEXT_PUBLIC_ANPD_CARGO4_PRECO", "R$ 49,00"),
+    hotmartUrl: normalizeHotmartUrl(pickPublicEnv("NEXT_PUBLIC_HOTMART_ANPD_CARGO4_URL", "https://pay.hotmart.com/Y109113477T")),
     amostraPdfUrl: pickPublicEnv("NEXT_PUBLIC_AMOSTRA_ANPD_CARGO4_URL", ""),
     totalTopicosPrimeiroNivelEspecificos: 43,
     totalItensEspecificos: 65,

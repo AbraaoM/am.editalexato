@@ -17,8 +17,8 @@ type FormOptinProps = {
 export function FormOptin({
   slug,
   source = "pagina-anpd",
-  heading = "Avise-me assim que o checkout abrir e sobre retificações do edital",
-  description = "Só e-mail, sem cadastro longo. Avisamos quando o checkout deste cargo abrir, quando sair a amostra grátis e se houver retificação no Edital nº 1/2026 da ANPD.",
+  heading = "Avise-me sobre retificações do edital e novos editais",
+  description = "Só e-mail, sem cadastro longo. Avisamos se houver retificação no Edital nº 1/2026 da ANPD e quando houver novos editais.",
 }: FormOptinProps) {
   const emailId = useId();
   const consentId = useId();
@@ -100,7 +100,7 @@ export function FormOptin({
             className="mt-1 size-5 shrink-0 border-2 border-ink accent-accent"
           />
           <span>
-            Autorizo o EditalExato a enviar avisos sobre abertura de checkout, retificações do edital da ANPD e novos
+            Autorizo o EditalExato a enviar avisos sobre retificações do edital da ANPD e novos
             editais para este e-mail. Posso cancelar quando quiser.{" "}
             <Link to="/privacidade" className="font-bold underline">
               Política de privacidade

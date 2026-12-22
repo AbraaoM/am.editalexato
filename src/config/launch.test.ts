@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import { absoluteUrl, normalizeHotmartUrl, SITE_URL } from "./launch.ts";
 import { ANPD_CARGOS, ANPD_CONCURSO, ANPD_CONHECIMENTOS_BASICOS, getAnpdCargo } from "./anpd.ts";
@@ -6,12 +7,29 @@ import { robotsTxt, sitemapPaths, sitemapXml } from "../lib/seo.ts";
 import { amostraPdfDisponivel } from "../lib/amostra.server.ts";
 
 describe("configuração central", () => {
-  it("usa os padrões enquanto nada foi confirmado", () => {
+  it("usa o preço oficial e os 4 checkouts Hotmart por padrão", () => {
     assert.equal(SITE_URL, "https://editalexato.vercel.app");
     assert.equal(ANPD_CARGOS.length, 4);
+    const esperado: Record<string, string> = {
+      "anpd-dados-e-regulacao": "https://pay.hotmart.com/O109113424B",
+      "anpd-direito": "https://pay.hotmart.com/U109113436R",
+      "anpd-qualquer-formacao": "https://pay.hotmart.com/R109113454I",
+      "anpd-tecnologia-da-informacao": "https://pay.hotmart.com/Y109113477T",
+    };
     for (const cargo of ANPD_CARGOS) {
-      assert.equal(cargo.hotmartUrl, "");
-      assert.equal(cargo.preco, "A definir");
+      assert.equal(cargo.preco, "R$ 49,00", cargo.slug);
+      assert.equal(cargo.hotmartUrl, esperado[cargo.slug], cargo.slug);
+      assert.match(cargo.hotmartUrl, /^https:\/\/pay\.hotmart\.com\//);
+    }
+  });
+  it("o botão de compra aponta para a Hotmart e não para o fallback de lead", () => {
+    const botao = readFileSync(new URL("../components/botao-hotmart.tsx", import.meta.url), "utf8");
+    const pagina = readFileSync(new URL("../components/anpd-sales-page.tsx", import.meta.url), "utf8");
+    assert.match(botao, /if \(url\)[\s\S]*href=\{url\}/);
+    assert.match(pagina, /url=\{cargo\.hotmartUrl\}/);
+    for (const cargo of ANPD_CARGOS) {
+      assert.ok(cargo.hotmartUrl.startsWith("https://pay.hotmart.com/"), cargo.slug);
+      assert.notEqual(cargo.hotmartUrl, "#avisos");
     }
   });
   it("só aceita checkout https", () => {
