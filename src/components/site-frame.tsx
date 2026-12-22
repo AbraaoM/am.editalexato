@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { AVISO_LEGAL, SLOGAN } from "@/data/catalog";
+import { AUTOR } from "@/config/launch";
 import { Wordmark } from "@/components/wordmark";
 
 export function Masthead({ compact = false }: { compact?: boolean }) {
@@ -45,6 +46,7 @@ export function SiteFooter() {
       <div className="mx-auto max-w-5xl px-5 py-8">
         <Wordmark inverted />
         <p className="mt-3 text-sm font-bold">{SLOGAN}</p>
+        <p className="mt-1 text-xs">Responsável editorial: {AUTOR}</p>
         <AvisoLegal className="mt-6 max-w-3xl" />
         <nav aria-label="Páginas legais" className="mt-4 flex flex-wrap gap-1 text-xs font-bold">
           <Link to="/termos" className="inline-flex min-h-11 items-center pr-4 underline">
