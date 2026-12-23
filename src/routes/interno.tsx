@@ -7,7 +7,10 @@ import { PUBLISH_AREAS } from "@/lib/publish";
 import { publishInterno } from "@/lib/catalog.functions";
 import { Masthead, SiteFooter } from "@/components/site-frame";
 
-export const Route = createFileRoute("/interno")({ component: Interno });
+export const Route = createFileRoute("/interno")({
+  head: () => ({ meta: [{ name: "robots", content: "noindex, nofollow" }] }),
+  component: Interno,
+});
 
 const empty = {
   slug: "",

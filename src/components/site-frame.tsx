@@ -11,12 +11,6 @@ export function Masthead({ compact = false }: { compact?: boolean }) {
           <Wordmark />
         </Link>
         <div className="flex items-center gap-2">
-          <Link
-            to="/interno"
-            className="inline-flex min-h-11 items-center px-3 text-xs font-bold tracking-wide uppercase"
-          >
-            Publicar
-          </Link>
           {!compact && (
             <a
               href="/#anpd"

@@ -1,26 +1,38 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
 import { ANPD_CARGOS, ANPD_CONCURSO, ANPD_CONHECIMENTOS_BASICOS } from "@/config/anpd";
-import { SITE_URL, absoluteUrl } from "@/config/launch";
+import { absoluteUrl } from "@/config/launch";
+import {
+  HOME_H1,
+  HOME_OG_IMAGE_URL,
+  HOME_SEO_DESCRIPTION,
+  HOME_SEO_TITLE,
+  homeJsonLd,
+  jsonLdScripts,
+  shareMeta,
+} from "@/config/seo";
 import { FRENTES_EDITORIAIS, SLOGAN } from "@/data/catalog";
 import { AvisoLegal, Masthead, SiteFooter } from "@/components/site-frame";
 import { FormOptin } from "@/components/form-optin";
 import { LEAD_SLUG_HOME } from "@/data/catalog";
 
-const HOME_TITLE = "EditalExato · Apostilas por cargo — Concurso ANPD 2026/2027 (Cebraspe)";
-const HOME_DESCRIPTION =
-  "Material feito na medida do seu edital. Uma apostila por cargo específico nas frentes Polícia, Direito/Tribunais e Tecnologia. Vitrine principal: Concurso ANPD 2026/2027 (4 cargos, Cebraspe, R$ 17.726,42).";
+const HOME_TITLE = HOME_SEO_TITLE;
+const HOME_DESCRIPTION = HOME_SEO_DESCRIPTION;
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: HOME_TITLE },
       { name: "description", content: HOME_DESCRIPTION },
-      { property: "og:type", content: "website" },
-      { property: "og:title", content: HOME_TITLE },
-      { property: "og:description", content: HOME_DESCRIPTION },
-      { property: "og:url", content: SITE_URL + "/" },
+      ...shareMeta({
+        title: HOME_TITLE,
+        description: HOME_DESCRIPTION,
+        url: absoluteUrl("/"),
+        image: HOME_OG_IMAGE_URL,
+        imageAlt: "Capas das apostilas EditalExato para o concurso ANPD 2026/2027, uma por cargo",
+      }),
     ],
+    scripts: jsonLdScripts(homeJsonLd()),
     links: [{ rel: "canonical", href: absoluteUrl("/") }],
   }),
   component: Home,
@@ -35,7 +47,7 @@ function Home() {
         <section className="mx-auto w-full max-w-5xl px-5 pt-12 pb-12 sm:pt-16 sm:pb-16">
           <p className="text-xs font-bold tracking-widest text-accent uppercase">{SLOGAN}</p>
           <h1 className="mt-4 max-w-4xl text-3xl leading-none font-bold tracking-tight uppercase text-balance sm:text-6xl">
-            Uma apostila por cargo específico. Sem conteúdo sobrando, sem tópico faltando.
+            {HOME_H1}
           </h1>
           <p className="mt-6 max-w-2xl text-base leading-relaxed text-pretty sm:text-lg">
             O EditalExato produz materiais dedicados exclusivamente ao edital e ao cargo escolhidos, em três frentes

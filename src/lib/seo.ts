@@ -6,9 +6,12 @@ export function sitemapPaths(): string[] {
   return ["/", ...ANPD_CARGOS.map((c) => c.rota), "/termos", "/privacidade"];
 }
 
+/** Data da última alteração relevante das páginas públicas (AAAA-MM-DD). */
+export const SITEMAP_LASTMOD = "2026-12-23";
+
 export function sitemapXml(): string {
   const urls = sitemapPaths()
-    .map((p) => `  <url><loc>${escapeXml(absoluteUrl(p))}</loc></url>`)
+    .map((p) => `  <url><loc>${escapeXml(absoluteUrl(p))}</loc><lastmod>${SITEMAP_LASTMOD}</lastmod></url>`)
     .join("\n");
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
 }

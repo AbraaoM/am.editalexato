@@ -390,6 +390,9 @@ function stripGrokExtensionsScript(html) {
 
 export function stripShareMetaTags(html) {
   return String(html).replace(/<meta\b[^>]*>/gi, (tag) => {
+    // EditalExato: metas de compartilhamento escritas pelo próprio site (marcadas com
+    // data-editalexato="seo") são preservadas; as demais continuam sendo substituídas.
+    if (/\bdata-editalexato\s*=\s*["']seo["']/i.test(tag)) return tag;
     const attrs = [...tag.matchAll(/\b(?:property|name)\s*=\s*["']([^"']+)["']/gi)];
     for (const match of attrs) {
       if (SHARE_META_KEYS.has(String(match[1]).toLowerCase())) return "";
@@ -456,10 +459,13 @@ export function injectGrokPwaHead(html, ctx = {}) {
     })
     .map(([, tag]) => tag);
 
-  next = insertAfterHeadOpen(
-    next,
-    grokOgHeadTags({ host, appName, site, documentTitle, cwd }).join(""),
-  );
+  // EditalExato: se a página já traz as próprias metas de compartilhamento, não injeta as da plataforma.
+  if (!/<meta\b[^>]*\bdata-editalexato\s*=\s*["']seo["']/i.test(next)) {
+    next = insertAfterHeadOpen(
+      next,
+      grokOgHeadTags({ host, appName, site, documentTitle, cwd }).join(""),
+    );
+  }
 
   if (readGrokExtensionsEnabled() && !next.includes("/grok-app-builder/extensions.js")) {
     missing.push(...grokExtensionsHeadTags(projectId));

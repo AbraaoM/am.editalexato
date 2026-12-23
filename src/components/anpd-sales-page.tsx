@@ -8,6 +8,7 @@ import {
   type MateriaOficial,
 } from "@/config/anpd";
 import { AUTOR } from "@/config/launch";
+import { cargoFaq, cargoH1 } from "@/config/seo";
 import { SLOGAN } from "@/data/catalog";
 import { BotaoHotmart } from "@/components/botao-hotmart";
 import { Capa } from "@/components/capa";
@@ -122,7 +123,7 @@ export function AnpdSalesPage({ cargo }: { cargo: AnpdCargo }) {
               {SLOGAN} · Frente {cargo.frente}
             </p>
             <h1 className="mt-3 text-3xl leading-none font-bold tracking-tight uppercase text-balance sm:text-5xl">
-              ANPD 2026/2027 · {cargo.tituloCompleto}
+              {cargoH1(cargo)}
             </h1>
             <p className="mt-4 max-w-2xl text-base leading-relaxed text-pretty sm:text-lg">
               Apostila dedicada ao cargo de{" "}
@@ -192,14 +193,7 @@ export function AnpdSalesPage({ cargo }: { cargo: AnpdCargo }) {
           </div>
 
           <div className="flex justify-center md:justify-end">
-            <Capa
-              cargo={cargo.tituloCompleto}
-              orgao={ANPD_CONCURSO.orgaoCurto}
-              concurso={ANPD_CONCURSO.editalCurto}
-              banca={ANPD_CONCURSO.banca}
-              escolaridade={cargo.escolaridadeCurta}
-              prova={ANPD_CONCURSO.dataProva}
-            />
+            <Capa cargo={cargo} />
           </div>
         </section>
 
@@ -284,6 +278,21 @@ export function AnpdSalesPage({ cargo }: { cargo: AnpdCargo }) {
         {/* Formulário de captura de lead */}
         <section className="mx-auto w-full max-w-5xl px-5 pb-14">
           <FormOptin slug={cargo.slug} source="pagina-anpd" />
+        </section>
+
+                {/* Perguntas frequentes (só fatos do edital e das condições de compra) */}
+        <section id="perguntas-frequentes" className="border-t-2 border-ink">
+          <div className="mx-auto w-full max-w-5xl px-5 py-12">
+            <h2 className="text-xl font-bold tracking-tight uppercase">Perguntas frequentes</h2>
+            <dl className="mt-5 divide-y-2 divide-ink border-2 border-ink bg-box">
+              {cargoFaq(cargo).map((item) => (
+                <div key={item.pergunta} className="px-5 py-4">
+                  <dt className="text-sm font-bold uppercase sm:text-base">{item.pergunta}</dt>
+                  <dd className="mt-2 text-sm leading-relaxed text-pretty">{item.resposta}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
         </section>
 
         {/* Outros cargos ANPD */}
