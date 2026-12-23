@@ -3,6 +3,7 @@ import { AuthProvider } from "@/lib/auth/provider";
 import { PreviewHostBridge } from "@/components/preview-host-bridge";
 import appCss from "../styles.css?url";
 import { SITE_URL } from "@/config/launch";
+import { googleSiteVerification } from "@/config/seo";
 import { TrackingProvider } from "@/components/tracking-provider";
 
 const APP_NAME = "EditalExato";
@@ -18,9 +19,11 @@ export const Route = createRootRoute({
         content: "Material feito na medida do seu edital.",
       },
       { name: "theme-color", content: "#F5F2EB" },
-      { property: "og:site_name", content: APP_NAME },
       { property: "og:locale", content: "pt_BR" },
-      { property: "og:type", content: "website" },
+      // Search Console: meta emitida só quando NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION estiver preenchida.
+      ...(googleSiteVerification()
+        ? [{ name: "google-site-verification", content: googleSiteVerification() }]
+        : []),
     ],
     links: [
       // URL base do site (SITE_URL em src/config/launch.ts), usada como referência pelos buscadores.
