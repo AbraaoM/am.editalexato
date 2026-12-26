@@ -1,8 +1,9 @@
 /**
  * Rastreamento leve do funil: UTMs -> checkout da Hotmart (src/sck), clique no checkout
- * e Meta Pixel (opcional, controlado por NEXT_PUBLIC_META_PIXEL_ID).
+ * Meta Pixel (opcional, controlado por NEXT_PUBLIC_META_PIXEL_ID)
+ * e Google Analytics 4 (opcional, controlado por NEXT_PUBLIC_GA_MEASUREMENT_ID).
  *
- * Tudo aqui é seguro sem navegador (SSR) e sem Pixel configurado (no-op).
+ * Tudo aqui é seguro sem navegador (SSR) e sem Pixel/GA4 configurado (no-op).
  */
 
 export const UTM_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"] as const;
@@ -216,3 +217,71 @@ export function trackPixelEvent(event: string, params?: Record<string, unknown>)
 }
 
 export const PIXEL_PRICE_BRL = { value: 49, currency: "BRL" } as const;
+
+// ---------------------------------------------------------------- Google Analytics 4
+
+type Gtag = (...args: unknown[]) => void;
+
+declare global {
+  interface Window {
+    dataLayer?: unknown[];
+    gtag?: Gtag;
+  }
+}
+
+export const GA_SCRIPT_BASE = "https://www.googletagmanager.com/gtag/js?id=";
+
+/** Aceita só ID de medição do GA4 (G- seguido de letras/números). Devolve em maiúsculas ou null. */
+export function normalizeGaMeasurementId(raw: string | undefined | null): string | null {
+  if (typeof raw !== "string") return null;
+  const value = raw.trim();
+  return /^(G-[A-Z0-9]+)$/i.test(value) ? value.toUpperCase() : null;
+}
+
+let gaInitializedId: string | null = null;
+
+/**
+ * Carrega o gtag.js do GA4 uma única vez. Sem ID válido (ou fora do navegador), não faz nada.
+ * Configura com send_page_view: false porque o page_view é enviado pelo roteador (TrackingProvider),
+ * evitando contagem dupla na navegação SPA.
+ */
+export function initGoogleAnalytics(rawId: string | undefined | null): boolean {
+  const id = normalizeGaMeasurementId(rawId);
+  if (!id || typeof window === "undefined" || typeof document === "undefined") return false;
+  if (gaInitializedId === id && typeof window.gtag === "function") return true;
+  try {
+    window.dataLayer = window.dataLayer || [];
+    if (typeof window.gtag !== "function") {
+      // O gtag.js só processa objetos `arguments`; um array comum seria ignorado.
+      window.gtag = function gtag() {
+        // eslint-disable-next-line prefer-rest-params
+        window.dataLayer?.push(arguments);
+      };
+    }
+    if (!document.querySelector(`script[data-ga-measurement="${id}"]`)) {
+      const script = document.createElement("script");
+      script.async = true;
+      script.src = `${GA_SCRIPT_BASE}${encodeURIComponent(id)}`;
+      script.setAttribute("data-ga-measurement", id);
+      document.head.appendChild(script);
+    }
+    window.gtag("js", new Date());
+    window.gtag("config", id, { send_page_view: false });
+    gaInitializedId = id;
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Envia um evento ao GA4. Sem GA4 carregado (ID vazio), é no-op. Nunca lança erro. */
+export function trackGaEvent(event: string, params?: Record<string, unknown>): boolean {
+  try {
+    if (typeof window === "undefined" || typeof window.gtag !== "function") return false;
+    if (params) window.gtag("event", event, params);
+    else window.gtag("event", event);
+    return true;
+  } catch {
+    return false;
+  }
+}

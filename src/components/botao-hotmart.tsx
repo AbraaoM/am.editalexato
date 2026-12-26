@@ -5,6 +5,7 @@ import {
   captureUtms,
   PIXEL_PRICE_BRL,
   sendCheckoutClick,
+  trackGaEvent,
   trackPixelEvent,
 } from "@/lib/tracking";
 
@@ -64,6 +65,12 @@ export function BotaoHotmart({
     }
     if (cargoSlug) {
       trackPixelEvent("InitiateCheckout", { content_name: cargoSlug, content_type: "product", ...PIXEL_PRICE_BRL });
+      trackGaEvent("begin_checkout", {
+        currency: "BRL",
+        value: 49,
+        cargo: cargoSlug,
+        items: [{ item_id: cargoSlug, item_name: cargoSlug, price: 49 }],
+      });
     }
   }
 

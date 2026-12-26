@@ -20,7 +20,10 @@ function Privacidade() {
       <Section title="2. Quais dados tratamos">
         <p>
           <span className="font-bold">Navegação na vitrine.</span> As páginas públicas não pedem cadastro. O site não usa
-          cookies de publicidade nem ferramentas de análise de terceiros, e a fonte do texto é servida pelo próprio site.
+          cookies de publicidade, e a fonte do texto é servida pelo próprio site. Para entender quais páginas e
+          materiais despertam interesse (visitas, download da amostra grátis e cliques no botão de compra), usamos o
+          Google Analytics, do Google, que pode usar cookies e registra dados de navegação, como páginas visitadas,
+          origem da visita e tipo de dispositivo.
           A hospedagem pode registrar dados técnicos de acesso, como endereço IP, data e hora, para segurança e
           funcionamento.
         </p>
@@ -48,8 +51,9 @@ function Privacidade() {
       </Section>
       <Section title="4. Compartilhamento">
         <p>
-          Os dados podem ser tratados por operadores que prestam o serviço: hospedagem do site, banco de dados e a
-          plataforma de venda (Hotmart). Não vendemos dados pessoais.
+          Os dados podem ser tratados por operadores que prestam o serviço: hospedagem do site, banco de dados, a
+          ferramenta de análise de audiência (Google Analytics) e a plataforma de venda (Hotmart). Não vendemos dados
+          pessoais.
         </p>
       </Section>
       <Section title="5. Por quanto tempo guardamos">

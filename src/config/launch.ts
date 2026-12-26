@@ -10,6 +10,7 @@
  *   NEXT_PUBLIC_LGPD_CONTROLADOR_NOME  Nome ou razão social do controlador.
  *   NEXT_PUBLIC_LGPD_CONTROLADOR_DOC   CPF/CNPJ e endereço do controlador (ou status).
  *   NEXT_PUBLIC_LGPD_CONTATO_EMAIL     E-mail de contato para assuntos de privacidade.
+ *   NEXT_PUBLIC_GA_MEASUREMENT_ID      ID de medição do Google Analytics 4 (G-XXXXXXXXXX).
  *
  * Não coloque senha, token ou chave aqui: este arquivo vai para o navegador.
  */
@@ -75,6 +76,12 @@ export const AMOSTRA_PDF_URL = "/amostras/EditalExato_AmostraGratis_ANPD_2026.pd
  * e todas as funções de rastreamento viram no-op.
  */
 export const META_PIXEL_ID = readPublicEnv("NEXT_PUBLIC_META_PIXEL_ID") ?? "";
+
+/**
+ * ID de medição do Google Analytics 4 (G-XXXXXXXXXX). Vazio = GA4 desligado: nenhum script é injetado
+ * e os eventos do GA4 viram no-op.
+ */
+export const GA_MEASUREMENT_ID = readPublicEnv("NEXT_PUBLIC_GA_MEASUREMENT_ID") ?? "";
 
 /** Monta URL absoluta a partir de um caminho do site. */
 export function absoluteUrl(path: string): string {
