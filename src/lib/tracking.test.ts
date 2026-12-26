@@ -135,6 +135,66 @@ describe("UTMs e checkout Hotmart", () => {
     assert.equal(buildHotmartCheckoutUrl("https://exemplo.com/p", "x"), "https://exemplo.com/p");
   });
 
+  it("captura gclid (e gbraid/wbraid) da URL, preservando maiúsculas", () => {
+    const s = memoria();
+    const visita = captureUtms("?gclid=Cj0KCQiA_Test-123.abc&utm_source=google&utm_medium=cpc", s);
+    assert.equal(visita.gclid, "Cj0KCQiA_Test-123.abc");
+    assert.equal(visita.utm_source, "google");
+    // Navegou para outra página sem parâmetros: mantém o gclid da sessão.
+    assert.equal(captureUtms("", s).gclid, "Cj0KCQiA_Test-123.abc");
+    assert.equal(loadStoredUtms(s).gclid, "Cj0KCQiA_Test-123.abc");
+
+    const ios = memoria();
+    assert.deepEqual(captureUtms("?gbraid=0AAAAAbbb_CC", ios), { gbraid: "0AAAAAbbb_CC" });
+    assert.deepEqual(captureUtms("?wbraid=Cj8KCQ", ios), { wbraid: "Cj8KCQ" });
+  });
+
+  it("gclid sozinho não apaga as UTMs guardadas, e UTM nova não apaga o gclid", () => {
+    const s = memoria();
+    captureUtms("?utm_source=instagram&utm_campaign=lote1", s);
+    const comClique = captureUtms("?gclid=AbC_123", s);
+    assert.deepEqual(comClique, { utm_source: "instagram", utm_campaign: "lote1", gclid: "AbC_123" });
+    const novaUtm = captureUtms("?utm_source=google", s);
+    assert.deepEqual(novaUtm, { utm_source: "google", gclid: "AbC_123" });
+    // Novo clique substitui o anterior.
+    assert.equal(captureUtms("?gclid=Novo456", s).gclid, "Novo456");
+  });
+
+  it("repasse do gclid no sck mantém o formato cargo|campanha|conteúdo", () => {
+    const url = new URL(
+      buildHotmartCheckoutUrl(CARGO3, "anpd-qualquer-formacao", {
+        utm_source: "google",
+        utm_medium: "cpc",
+        utm_campaign: "anpd-pesquisa",
+        gclid: "Cj0KCQiA_Test-123",
+      }),
+    );
+    assert.equal(url.searchParams.get("src"), "google|cpc");
+    assert.equal(url.searchParams.get("sck"), "anpd-qualquer-formacao|anpd-pesquisa|gclid:Cj0KCQiA_Test-123");
+
+    const semUtm = new URL(buildHotmartCheckoutUrl(CARGO3, "anpd-direito", { gclid: "XyZ9" }));
+    assert.equal(semUtm.searchParams.get("sck"), "anpd-direito|gclid:XyZ9");
+
+    const braid = new URL(buildHotmartCheckoutUrl(CARGO3, "anpd-direito", { gbraid: "0AAA_b" }));
+    assert.equal(braid.searchParams.get("sck"), "anpd-direito|gbraid:0AAA_b");
+  });
+
+  it("sck com gclid longo descarta UTMs opcionais antes de cortar o clique", () => {
+    const gclid = "Cj0KCQjw" + "aB3_".repeat(20); // 88 caracteres
+    const url = new URL(
+      buildHotmartCheckoutUrl(CARGO3, "anpd-tecnologia-da-informacao", {
+        utm_campaign: "campanha-pesquisa-anpd-2026",
+        utm_content: "anuncio-apostila-ti",
+        utm_term: "apostila-anpd-ti",
+        gclid,
+      }),
+    );
+    const sck = url.searchParams.get("sck") ?? "";
+    assert.ok(sck.length <= 255, sck);
+    assert.ok(sck.startsWith("anpd-tecnologia-da-informacao|"));
+    assert.ok(sck.endsWith(`gclid:${gclid}`), sck);
+  });
+
   it("o botão mantém o href base da Hotmart no SSR", () => {
     const botao = readFileSync(new URL("../components/botao-hotmart.tsx", import.meta.url), "utf8");
     assert.match(botao, /useState\(url\)/);

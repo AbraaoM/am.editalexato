@@ -31,7 +31,7 @@ export function parseTrackPayload(body: unknown, now: Date = new Date()): TrackR
     type: "checkout_click",
     cargo: data.cargo,
     src: sanitizeTrackingValue(data.src, 120),
-    sck: sanitizeTrackingValue(data.sck, 120),
+    sck: sanitizeTrackingValue(data.sck, 255),
     path,
     utms,
     at: now.toISOString(),

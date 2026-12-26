@@ -60,6 +60,86 @@ function ListaMaterias({
   );
 }
 
+const PREVIAS = [
+  {
+    src: "/amostras/previa/previa-1-apresentacao.webp",
+    legenda: "Capa da amostra grátis, com o que vem no PDF",
+  },
+  {
+    src: "/amostras/previa/previa-2-conteudo.webp",
+    legenda: "Conteúdo organizado pelos itens do edital, com foco nas pegadinhas do Cebraspe",
+  },
+  {
+    src: "/amostras/previa/previa-3-questoes-comentadas.webp",
+    legenda: "Questões no padrão Certo/Errado do Cebraspe, com gabarito comentado",
+  },
+] as const;
+
+/** Páginas reais da amostra grátis, exibidas antes do formulário de download. */
+export function PreviaApostila() {
+  return (
+    <section id="previa" aria-labelledby="previa-heading" className="border-t-2 border-ink bg-paper">
+      <div className="mx-auto w-full max-w-5xl px-5 py-12">
+        <p className="text-xs font-bold tracking-widest text-accent uppercase">Amostra grátis em PDF</p>
+        <h2 id="previa-heading" className="mt-2 text-2xl font-bold tracking-tight uppercase sm:text-3xl">
+          Veja por dentro da apostila
+        </h2>
+        <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted">
+          Três páginas reais da amostra grátis da ANPD 2026/2027. Material independente, não oficial.
+        </p>
+        <ul className="mt-8 grid gap-6 sm:grid-cols-3">
+          {PREVIAS.map((p) => (
+            <li key={p.src} className="flex flex-col">
+              <a
+                href="/amostras/EditalExato_AmostraGratis_ANPD_2026.pdf"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="block border-2 border-ink bg-box"
+              >
+                <img
+                  src={p.src}
+                  width={1000}
+                  height={1413}
+                  alt={p.legenda}
+                  loading="lazy"
+                  decoding="async"
+                  className="h-auto w-full"
+                />
+              </a>
+              <p className="mt-3 text-sm leading-relaxed text-ink">{p.legenda}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+/** Barra fixa de compra no rodapé, só no celular (abaixo de md). */
+export function BarraCompraMobile({ cargo }: { cargo: AnpdCargo }) {
+  return (
+    <div
+      data-testid="barra-compra-mobile"
+      className="fixed inset-x-0 bottom-0 z-40 border-t-2 border-ink bg-paper px-4 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] md:hidden"
+    >
+      <div className="mx-auto flex max-w-5xl items-center justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-lg leading-tight font-bold tabular-nums">{cargo.preco}</p>
+          <p className="text-[11px] leading-tight text-muted">PDF imediato · garantia de 7 dias</p>
+        </div>
+        <BotaoHotmart
+          url={cargo.hotmartUrl}
+          cargoSlug={cargo.slug}
+          label="Comprar"
+          fallbackHref="#avisos"
+          fallbackLabel="Avise-me"
+          className="shrink-0 px-5"
+        />
+      </div>
+    </div>
+  );
+}
+
 export function AnpdSalesPage({ cargo }: { cargo: AnpdCargo }) {
   const outrosCargos = ANPD_CARGOS.filter((c) => c.slug !== cargo.slug);
   const totalMaterias = ANPD_CONHECIMENTOS_BASICOS.length + cargo.materiasEspecificas.length;
@@ -88,7 +168,7 @@ export function AnpdSalesPage({ cargo }: { cargo: AnpdCargo }) {
   ];
 
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="flex min-h-screen flex-col pb-24 md:pb-0">
       <Masthead compact />
       <main className="flex-1">
         {/* Navegação de volta e troca rápida de cargo */}
@@ -275,6 +355,9 @@ export function AnpdSalesPage({ cargo }: { cargo: AnpdCargo }) {
           </div>
         </section>
 
+        {/* Prévia de páginas reais da amostra, antes do formulário */}
+        <PreviaApostila />
+
         {/* Formulário de captura de lead */}
         <section className="mx-auto w-full max-w-5xl px-5 pb-14">
           <FormOptin slug={cargo.slug} source="pagina-anpd" />
@@ -324,6 +407,7 @@ export function AnpdSalesPage({ cargo }: { cargo: AnpdCargo }) {
         </section>
       </main>
       <SiteFooter />
+      <BarraCompraMobile cargo={cargo} />
     </div>
   );
 }
