@@ -2,7 +2,7 @@ import { useId, useState, type FormEvent } from "react";
 import { Link } from "@tanstack/react-router";
 import { Download } from "lucide-react";
 import { AMOSTRA_PDF_URL } from "@/config/launch";
-import { trackPixelEvent } from "@/lib/tracking";
+import { trackGaEvent, trackPixelEvent } from "@/lib/tracking";
 
 type State =
   | { kind: "idle" }
@@ -60,6 +60,7 @@ export function FormOptin({
         setEmail("");
         setConsent(false);
         trackPixelEvent("Lead", { content_name: "amostra-gratis-anpd", content_category: slug });
+        trackGaEvent("generate_lead", { content_name: "amostra-gratis-anpd", cargo: slug });
       } else {
         setState({ kind: "error", message: data?.message || "Não foi possível cadastrar agora." });
       }

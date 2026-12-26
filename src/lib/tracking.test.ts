@@ -4,11 +4,14 @@ import { describe, it } from "node:test";
 import {
   buildHotmartCheckoutUrl,
   captureUtms,
+  initGoogleAnalytics,
   initMetaPixel,
   loadStoredUtms,
+  normalizeGaMeasurementId,
   normalizePixelId,
   readUtmsFromSearch,
   sanitizeTrackingValue,
+  trackGaEvent,
   trackPixelEvent,
   UTM_STORAGE_KEY,
 } from "./tracking.ts";
@@ -189,6 +192,112 @@ describe("Meta Pixel", () => {
         "InitiateCheckout",
         { content_name: "anpd-direito", value: 49, currency: "BRL" },
       ]);
+    } finally {
+      g.window = prevWindow;
+      g.document = prevDocument;
+    }
+  });
+});
+
+describe("Google Analytics 4", () => {
+  it("aceita só ID de medição G- e devolve em maiúsculas", () => {
+    assert.equal(normalizeGaMeasurementId("G-PMB0YC5WZZ"), "G-PMB0YC5WZZ");
+    assert.equal(normalizeGaMeasurementId("  g-pmb0yc5wzz "), "G-PMB0YC5WZZ");
+    assert.equal(normalizeGaMeasurementId(""), null);
+    assert.equal(normalizeGaMeasurementId(undefined), null);
+    assert.equal(normalizeGaMeasurementId(null), null);
+    assert.equal(normalizeGaMeasurementId("UA-12345-1"), null);
+    assert.equal(normalizeGaMeasurementId("GTM-ABC123"), null);
+    assert.equal(normalizeGaMeasurementId("G-ABC<script>"), null);
+  });
+
+  it("sem ID (ou no servidor) é no-op", () => {
+    assert.equal(initGoogleAnalytics(""), false);
+    assert.equal(initGoogleAnalytics(undefined), false);
+    assert.equal(initGoogleAnalytics("invalido"), false);
+    assert.equal(trackGaEvent("page_view"), false);
+  });
+
+  it("com ID válido injeta o gtag.js uma vez, configura sem page_view automático e envia eventos", () => {
+    const appended: { src?: string; async?: boolean; attrs: Record<string, string> }[] = [];
+    const g = globalThis as Record<string, unknown>;
+    const prevWindow = g.window;
+    const prevDocument = g.document;
+    const win: Record<string, unknown> = {};
+    g.window = win;
+    g.document = {
+      createElement: () => {
+        const entry = { attrs: {} as Record<string, string> } as (typeof appended)[number];
+        return {
+          set src(v: string) {
+            entry.src = v;
+          },
+          set async(v: boolean) {
+            entry.async = v;
+          },
+          setAttribute(k: string, v: string) {
+            entry.attrs[k] = v;
+          },
+          __entry: entry,
+        };
+      },
+      querySelector: (sel: string) =>
+        appended.find((e) => sel.includes(`"${e.attrs["data-ga-measurement"]}"`)) ?? null,
+      head: {
+        appendChild: (el: { __entry: (typeof appended)[number] }) => void appended.push(el.__entry),
+      },
+    };
+    try {
+      assert.equal(initGoogleAnalytics(""), false);
+      assert.equal(appended.length, 0);
+      assert.equal(initGoogleAnalytics("g-pmb0yc5wzz"), true);
+      assert.equal(appended.length, 1);
+      assert.equal(appended[0]?.src, "https://www.googletagmanager.com/gtag/js?id=G-PMB0YC5WZZ");
+      assert.equal(appended[0]?.async, true);
+      assert.equal(appended[0]?.attrs["data-ga-measurement"], "G-PMB0YC5WZZ");
+
+      const dataLayer = win.dataLayer as unknown[];
+      assert.ok(Array.isArray(dataLayer));
+      const calls = dataLayer.map((a) => Array.from(a as ArrayLike<unknown>));
+      assert.equal(calls[0]?.[0], "js");
+      assert.ok(calls[0]?.[1] instanceof Date);
+      assert.deepEqual(calls[1], ["config", "G-PMB0YC5WZZ", { send_page_view: false }]);
+      // O gtag.js ignora arrays: cada item precisa ser um objeto arguments.
+      assert.equal(Array.isArray(dataLayer[0]), false);
+
+      // Idempotente: segunda chamada não injeta outro script nem reconfigura.
+      assert.equal(initGoogleAnalytics("G-PMB0YC5WZZ"), true);
+      assert.equal(appended.length, 1);
+      assert.equal((win.dataLayer as unknown[]).length, 2);
+
+      assert.equal(
+        trackGaEvent("begin_checkout", {
+          currency: "BRL",
+          value: 49,
+          cargo: "anpd-direito",
+          items: [{ item_id: "anpd-direito", item_name: "anpd-direito", price: 49 }],
+        }),
+        true,
+      );
+      assert.equal(trackGaEvent("generate_lead", { content_name: "amostra-gratis-anpd", cargo: "anpd-direito" }), true);
+      const after = (win.dataLayer as unknown[]).map((a) => Array.from(a as ArrayLike<unknown>));
+      assert.deepEqual(after[2], [
+        "event",
+        "begin_checkout",
+        {
+          currency: "BRL",
+          value: 49,
+          cargo: "anpd-direito",
+          items: [{ item_id: "anpd-direito", item_name: "anpd-direito", price: 49 }],
+        },
+      ]);
+      assert.deepEqual(after[3], ["event", "generate_lead", { content_name: "amostra-gratis-anpd", cargo: "anpd-direito" }]);
+
+      // Nunca lança erro, mesmo se o gtag falhar.
+      win.gtag = () => {
+        throw new Error("falha");
+      };
+      assert.equal(trackGaEvent("page_view"), false);
     } finally {
       g.window = prevWindow;
       g.document = prevDocument;
