@@ -8,11 +8,24 @@
 
 export const UTM_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"] as const;
 export type UtmKey = (typeof UTM_KEYS)[number];
-export type UtmParams = Partial<Record<UtmKey, string>>;
+/** Identificadores de clique do Google Ads (auto-tagging): gclid, e gbraid/wbraid no iOS. */
+export const CLICK_ID_KEYS = ["gclid", "gbraid", "wbraid"] as const;
+export type ClickIdKey = (typeof CLICK_ID_KEYS)[number];
+export type ClickIds = Partial<Record<ClickIdKey, string>>;
+/** UTMs da visita e, quando houver, os identificadores de clique do Google Ads guardados junto. */
+export type UtmParams = Partial<Record<UtmKey, string>> & ClickIds;
 
 export const UTM_STORAGE_KEY = "editalexato_utms";
 const UTM_VALUE_MAX = 60;
 const TRACK_VALUE_MAX = 120;
+const CLICK_ID_MAX = 200;
+/**
+ * Limite do sck. A Central de Ajuda da Hotmart fala em códigos de até 30 caracteres, mas o sck atual
+ * (cargo + campanha) já passa disso e é aceito; mantemos o teto de 120 já usado pelo site.
+ */
+const SCK_MAX = TRACK_VALUE_MAX;
+/** Com identificador de clique, o sck pode ir até 255 para caber cargo + gclid inteiro. */
+const SCK_COM_CLIQUE_MAX = 255;
 
 type StorageLike = Pick<Storage, "getItem" | "setItem">;
 
@@ -43,6 +56,39 @@ export function hasUtms(utms: UtmParams): boolean {
   return UTM_KEYS.some((k) => Boolean(utms[k]));
 }
 
+/**
+ * Identificadores de clique diferenciam maiúsculas de minúsculas e podem trazer "_" e "-":
+ * só removemos espaços e caracteres fora de [A-Za-z0-9._-], sem normalizar o resto.
+ */
+export function sanitizeClickId(raw: unknown): string {
+  if (typeof raw !== "string") return "";
+  return raw.trim().replace(/[^A-Za-z0-9._-]/g, "").slice(0, CLICK_ID_MAX);
+}
+
+/** Lê gclid/gbraid/wbraid presentes na query string (com ou sem "?"). */
+export function readClickIdsFromSearch(search: string): ClickIds {
+  const params = new URLSearchParams(search.startsWith("?") ? search.slice(1) : search);
+  const out: ClickIds = {};
+  for (const key of CLICK_ID_KEYS) {
+    const value = sanitizeClickId(params.get(key));
+    if (value) out[key] = value;
+  }
+  return out;
+}
+
+function hasClickIds(ids: ClickIds): boolean {
+  return CLICK_ID_KEYS.some((k) => Boolean(ids[k]));
+}
+
+function pickClickIds(source: Record<string, unknown> | ClickIds | null | undefined): ClickIds {
+  const out: ClickIds = {};
+  for (const key of CLICK_ID_KEYS) {
+    const value = sanitizeClickId(source?.[key]);
+    if (value) out[key] = value;
+  }
+  return out;
+}
+
 function safeStorage(storage?: StorageLike | null): StorageLike | null {
   if (storage !== undefined) return storage;
   try {
@@ -52,40 +98,56 @@ function safeStorage(storage?: StorageLike | null): StorageLike | null {
   }
 }
 
-export function loadStoredUtms(storage?: StorageLike | null): UtmParams {
-  const store = safeStorage(storage);
+function readStoredRecord(store: StorageLike | null): Record<string, unknown> {
   if (!store) return {};
   try {
     const raw = store.getItem(UTM_STORAGE_KEY);
     if (!raw) return {};
-    const parsed = JSON.parse(raw) as Record<string, unknown>;
-    const out: UtmParams = {};
-    for (const key of UTM_KEYS) {
-      const value = sanitizeTrackingValue(parsed?.[key]);
-      if (value) out[key] = value;
-    }
-    return out;
+    const parsed = JSON.parse(raw) as unknown;
+    return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? (parsed as Record<string, unknown>) : {};
   } catch {
     return {};
   }
 }
 
+function pickUtms(parsed: Record<string, unknown>): UtmParams {
+  const out: UtmParams = {};
+  for (const key of UTM_KEYS) {
+    const value = sanitizeTrackingValue(parsed?.[key]);
+    if (value) out[key] = value;
+  }
+  return out;
+}
+
+export function loadStoredUtms(storage?: StorageLike | null): UtmParams {
+  const parsed = readStoredRecord(safeStorage(storage));
+  return { ...pickUtms(parsed), ...pickClickIds(parsed) };
+}
+
 /**
- * Captura as UTMs da URL atual. Se a URL traz alguma UTM, ela substitui a guardada
- * (último toque). Se não traz, devolve a guardada na sessão (ex.: navegou da home para /anpd-*).
+ * Captura as UTMs e os identificadores de clique (gclid/gbraid/wbraid) da URL atual.
+ * UTMs: se a URL traz alguma UTM, ela substitui a guardada (último toque); se não traz, devolve a
+ * guardada na sessão (ex.: navegou da home para /anpd-*).
+ * Cliques do Google Ads: seguem a mesma regra, de forma independente das UTMs (o auto-tagging manda
+ * só o gclid, sem UTM). Um novo clique substitui o anterior; sem clique novo, mantém o da sessão.
  */
 export function captureUtms(search: string, storage?: StorageLike | null): UtmParams {
+  const store = safeStorage(storage);
+  const stored = readStoredRecord(store);
   const fromUrl = readUtmsFromSearch(search);
-  if (hasUtms(fromUrl)) {
-    const store = safeStorage(storage);
+  const clicksFromUrl = readClickIdsFromSearch(search);
+
+  const utms = hasUtms(fromUrl) ? fromUrl : pickUtms(stored);
+  const clicks = hasClickIds(clicksFromUrl) ? clicksFromUrl : pickClickIds(stored);
+
+  if (hasUtms(fromUrl) || hasClickIds(clicksFromUrl)) {
     try {
-      store?.setItem(UTM_STORAGE_KEY, JSON.stringify(fromUrl));
+      store?.setItem(UTM_STORAGE_KEY, JSON.stringify({ ...utms, ...clicks }));
     } catch {
       // sessionStorage indisponível (modo privado restrito): segue só com a URL.
     }
-    return fromUrl;
   }
-  return loadStoredUtms(storage);
+  return { ...utms, ...clicks };
 }
 
 /** Valor de src: origem da visita (utm_source, com utm_medium quando houver). */
@@ -94,10 +156,29 @@ export function buildHotmartSrc(utms: UtmParams): string {
   return sanitizeTrackingValue(parts.length ? parts.join("|") : "site", TRACK_VALUE_MAX);
 }
 
-/** Valor de sck: cargo + campanha/conteúdo/termo, para separar venda por cargo e criativo. */
+/**
+ * Valor de sck: cargo + campanha/conteúdo/termo, para separar venda por cargo e criativo.
+ * Com clique do Google Ads, acrescenta "gclid:<id>" (ou gbraid:/wbraid:) no fim, preservando o
+ * formato anterior. Se passar do limite do sck, descarta antes termo, conteúdo e campanha, para
+ * manter o cargo e o identificador de clique inteiros.
+ */
 export function buildHotmartSck(cargoSlug: string, utms: UtmParams): string {
-  const parts = [cargoSlug, utms.utm_campaign, utms.utm_content, utms.utm_term].filter(Boolean) as string[];
-  return sanitizeTrackingValue(parts.join("|"), TRACK_VALUE_MAX);
+  const cargo = sanitizeTrackingValue(cargoSlug);
+  const optional = [utms.utm_campaign, utms.utm_content, utms.utm_term]
+    .map((v) => sanitizeTrackingValue(v))
+    .filter(Boolean);
+  const clickKey = CLICK_ID_KEYS.find((k) => sanitizeClickId(utms[k]));
+  const click = clickKey ? `${clickKey}:${sanitizeClickId(utms[clickKey])}` : "";
+
+  const join = (opts: string[]) => [cargo, ...opts, click].filter(Boolean).join("|");
+  let kept = optional;
+  const limiteOpcionais = click ? SCK_COM_CLIQUE_MAX : SCK_MAX;
+  while (join(kept).length > limiteOpcionais && kept.length) kept = kept.slice(0, -1);
+  const value = join(kept);
+  const limite = click ? SCK_COM_CLIQUE_MAX : SCK_MAX;
+  if (value.length <= limite) return value;
+  // Cargo + clique ainda acima do limite: mantém o clique inteiro (é o que liga a venda ao anúncio).
+  return click ? click.slice(0, limite) : value.slice(0, limite);
 }
 
 /**
