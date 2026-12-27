@@ -21,24 +21,15 @@ async function renderCargo(cargo: AnpdCargo): Promise<string> {
   return renderToStaticMarkup(h(RouterProvider, { router }));
 }
 
-const GENERICO = "Amostra grátis: veja o formato da apostila (exemplo do Cargo 3).";
+const GENERICO =
+  "Amostra grátis: Conhecimentos Básicos comuns aos 4 cargos + questões comentadas do Cargo 3.";
 
 describe("páginas de cargo: amostra, garantia e botões de compra", () => {
   for (const cargo of ANPD_CARGOS) {
-    it(`Cargo ${cargo.numero}: texto da amostra honesto sobre o exemplo do Cargo 3`, async () => {
+    it(`Cargo ${cargo.numero}: texto da amostra descreve o conteúdo real do PDF`, async () => {
       const html = await renderCargo(cargo);
-      if (cargo.numero === 3) {
-        assert.ok(
-          html.includes("Amostra grátis: veja o formato da apostila deste cargo (Cargo 3)."),
-        );
-      } else {
-        assert.ok(html.includes(GENERICO), "texto genérico da amostra ausente");
-        assert.ok(!html.includes("deste cargo"));
-      }
-      assert.ok(
-        !html.includes("questões comentadas do Cargo 3"),
-        "texto antigo da amostra ainda presente",
-      );
+      assert.ok(html.includes(GENERICO), "texto da amostra ausente");
+      assert.ok(!html.includes("exemplo do Cargo 3"), "texto anterior da amostra ainda presente");
     });
 
     it(`Cargo ${cargo.numero}: "Garantia de 7 dias" junto de cada preço`, async () => {
