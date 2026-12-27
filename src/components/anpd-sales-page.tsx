@@ -7,6 +7,13 @@ import {
   type AnpdCargo,
   type MateriaOficial,
 } from "@/config/anpd";
+import {
+  AMOSTRA_CONTEUDO,
+  CONTEUDO_APOSTILA,
+  FRASE_CERTO_ERRADO,
+  FRASE_ENTREGA,
+  FRASE_POS_EDITAL,
+} from "@/config/conteudo-apostila";
 import { AUTOR } from "@/config/launch";
 import { cargoFaq, cargoH1 } from "@/config/seo";
 import { SLOGAN } from "@/data/catalog";
@@ -61,17 +68,15 @@ function ListaMaterias({
 }
 
 /**
- * Texto do bloco da amostra grátis. O PDF é único para os 4 cargos e traz questões comentadas do
- * Cargo 3; nas páginas dos Cargos 1, 2 e 4 o texto diz isso de forma explícita, sem sugerir que a
- * amostra traz questões do próprio cargo.
+ * Texto do bloco da amostra grátis, igual nas 4 páginas e na home. O PDF da amostra (6 páginas) traz
+ * Conhecimentos Básicos comuns aos 4 cargos e questões comentadas do Cargo 3.
  */
-function descricaoAmostra(cargo: AnpdCargo): string {
-  const abertura =
-    cargo.numero === 3
-      ? "Amostra grátis: veja o formato da apostila deste cargo (Cargo 3)."
-      : "Amostra grátis: veja o formato da apostila (exemplo do Cargo 3).";
-  return `${abertura} Informe seu e-mail e marque a autorização: o download do PDF é liberado na hora, aqui mesmo. Você também passa a receber avisos sobre retificações do Edital nº 1/2026 da ANPD e novos editais.`;
+function descricaoAmostra(): string {
+  return `Amostra grátis: ${AMOSTRA_CONTEUDO}. Informe seu e-mail e marque a autorização: o download do PDF é liberado na hora, aqui mesmo. Você também passa a receber avisos sobre retificações do Edital nº 1/2026 da ANPD e novos editais.`;
 }
+
+/** Último dia de inscrição, lido do período oficial em ANPD_CONCURSO.inscricoes. */
+const FIM_INSCRICOES = ANPD_CONCURSO.inscricoes.match(/a (\d{2}\/\d{2}\/\d{4})/)?.[1] ?? "";
 
 /** Garantia em destaque, sempre junto do preço. */
 export function GarantiaSeteDias({ className = "" }: { className?: string }) {
@@ -105,7 +110,9 @@ export function BlocoCompraRepetido({ cargo, posicao }: { cargo: AnpdCargo; posi
             <p className="text-2xl font-bold tabular-nums">{cargo.preco}</p>
             <GarantiaSeteDias />
           </div>
-          <p className="mt-2 text-xs text-muted">PDF imediato pela Hotmart. Material independente, não oficial.</p>
+          <p className="mt-2 text-xs font-bold text-ink">{FRASE_ENTREGA}</p>
+          <p className="mt-1 text-xs font-bold text-ink">{FRASE_POS_EDITAL}</p>
+          <p className="mt-1 text-xs text-muted">Material independente, não oficial.</p>
         </div>
         <BotaoHotmart
           url={cargo.hotmartUrl}
@@ -135,6 +142,59 @@ const PREVIAS = [
     legenda: "Questões no padrão Certo/Errado do Cebraspe, com gabarito comentado",
   },
 ] as const;
+
+/** Conteúdo real da apostila do cargo, com números conferidos no PDF entregue. */
+export function OQueVemNaApostila({ cargo }: { cargo: AnpdCargo }) {
+  const c = CONTEUDO_APOSTILA[cargo.slug];
+  const totalMaterias = c.materiasBasicas + c.materiasEspecificas;
+  const itens: [string, string][] = [
+    [`${c.paginas} páginas`, "apostila em PDF"],
+    [
+      `${c.questoesComentadas} questões comentadas`,
+      c.certoErradoComentado ? "padrão Certo/Errado do Cebraspe, com gabarito comentado" : "com gabarito comentado",
+    ],
+    [
+      `${totalMaterias} matérias`,
+      `${c.materiasBasicas} de Conhecimentos Básicos + ${c.materiasEspecificas} de Conhecimentos Específicos do cargo`,
+    ],
+  ];
+  return (
+    <section
+      id="o-que-vem-na-apostila"
+      aria-labelledby="o-que-vem-heading"
+      data-testid="o-que-vem-na-apostila"
+      className="border-t-2 border-ink"
+    >
+      <div className="mx-auto w-full max-w-5xl px-5 py-12">
+        <p className="text-xs font-bold tracking-widest text-accent uppercase">
+          Apostila do Cargo {cargo.numero} · {cargo.nome}
+        </p>
+        <h2 id="o-que-vem-heading" className="mt-2 text-2xl font-bold tracking-tight uppercase sm:text-3xl">
+          O que vem na apostila
+        </h2>
+        <dl className="mt-6 grid gap-px bg-ink sm:grid-cols-3">
+          {itens.map(([valor, rotulo]) => (
+            <div key={valor} className="bg-box px-4 py-4">
+              <dt className="text-xl font-bold tracking-tight tabular-nums sm:text-2xl">{valor}</dt>
+              <dd className="mt-1 text-xs text-muted">{rotulo}</dd>
+            </div>
+          ))}
+        </dl>
+        <ul className="mt-6 space-y-2 text-sm leading-relaxed text-ink">
+          <li className="border-l-2 border-rule pl-3">
+            Resumo executivo do concurso: vagas, cronograma e estrutura da prova.
+          </li>
+          <li className="border-l-2 border-rule pl-3">
+            Cada matéria organizada pelos tópicos do conteúdo programático do edital, com as questões comentadas ao
+            final.
+          </li>
+          <li className="border-l-2 border-rule pl-3">Referências normativas e bibliográficas ao final.</li>
+        </ul>
+        <p className="mt-4 text-xs text-muted">Material independente, não oficial.</p>
+      </div>
+    </section>
+  );
+}
 
 /** Páginas reais da amostra grátis, exibidas antes do formulário de download. */
 export function PreviaApostila() {
@@ -277,9 +337,27 @@ export function AnpdSalesPage({ cargo }: { cargo: AnpdCargo }) {
               </span>
               , organizada item por item pelo conteúdo programático oficial do {ANPD_CONCURSO.edital}.
             </p>
-            <p className="mt-3 text-sm text-muted">
-              Banca {ANPD_CONCURSO.banca} · {ANPD_CONCURSO.remuneracao} · {cargo.vagasImediatas} vagas imediatas + CR
-              até {cargo.limiteAprovados} · prova em {ANPD_CONCURSO.dataProva} nas 27 capitais
+            <p className="mt-3 text-sm font-bold text-ink" data-testid="cargo-da-apostila">
+              Esta apostila é do Cargo {cargo.numero} · {cargo.nome}. Para os outros cargos, veja{" "}
+              {outrosCargos.map((outro, i) => (
+                <span key={outro.slug}>
+                  {i > 0 ? (i === outrosCargos.length - 1 ? " e " : ", ") : ""}
+                  <Link to={outro.rota} data-link-cargo={outro.slug} className="underline hover:text-accent">
+                    Cargo {outro.numero} · {outro.nome}
+                  </Link>
+                </span>
+              ))}
+              .
+            </p>
+            {CONTEUDO_APOSTILA[cargo.slug].certoErradoComentado && (
+              <p className="mt-3 text-sm font-bold text-ink" data-testid="beneficio-questoes">
+                {FRASE_CERTO_ERRADO}.
+              </p>
+            )}
+            <p className="mt-3 text-sm text-muted" data-testid="datas-concurso">
+              Banca {ANPD_CONCURSO.banca} · inscrições até {FIM_INSCRICOES} · prova em {ANPD_CONCURSO.dataProva} nas
+              27 capitais · {ANPD_CONCURSO.remuneracao} · {cargo.vagasImediatas} vagas imediatas + CR até{" "}
+              {cargo.limiteAprovados}
             </p>
 
             {/* Bloco de compra conectado a src/config/anpd.ts */}
@@ -293,6 +371,10 @@ export function AnpdSalesPage({ cargo }: { cargo: AnpdCargo }) {
                     <p className="text-2xl font-bold tabular-nums">{cargo.preco}</p>
                     <GarantiaSeteDias />
                   </div>
+                  <ul className="mt-3 space-y-1 text-xs font-bold text-ink" data-testid="condicoes-compra">
+                    <li>{FRASE_ENTREGA}</li>
+                    <li>{FRASE_POS_EDITAL}</li>
+                  </ul>
                 </div>
                 <p className="text-xs text-muted">Responsável editorial: {AUTOR}</p>
               </div>
@@ -363,6 +445,9 @@ export function AnpdSalesPage({ cargo }: { cargo: AnpdCargo }) {
           </dl>
         </section>
 
+        {/* O que vem na apostila (números conferidos no PDF do cargo) */}
+        <OQueVemNaApostila cargo={cargo} />
+
         {/* Ficha oficial do concurso e do cargo */}
         <section className="border-t-2 border-ink">
           <div className="mx-auto w-full max-w-5xl px-5 py-12">
@@ -432,7 +517,7 @@ export function AnpdSalesPage({ cargo }: { cargo: AnpdCargo }) {
 
         {/* Formulário de captura de lead */}
         <section className="mx-auto w-full max-w-5xl px-5 pb-14">
-          <FormOptin slug={cargo.slug} source="pagina-anpd" description={descricaoAmostra(cargo)} />
+          <FormOptin slug={cargo.slug} source="pagina-anpd" description={descricaoAmostra()} />
         </section>
 
                 {/* Perguntas frequentes (só fatos do edital e das condições de compra) */}
@@ -457,11 +542,16 @@ export function AnpdSalesPage({ cargo }: { cargo: AnpdCargo }) {
         <section className="border-t-2 border-ink">
           <div className="mx-auto w-full max-w-5xl px-5 py-12">
             <h2 className="text-xl font-bold tracking-tight uppercase">Outros cargos da ANPD 2026/2027</h2>
+            <p className="mt-2 text-sm text-muted">
+              Esta página é da apostila do Cargo {cargo.numero} · {cargo.nome}. Cada um dos outros cargos tem a sua
+              própria apostila:
+            </p>
             <div className="mt-5 grid gap-4 sm:grid-cols-3">
               {outrosCargos.map((outro) => (
                 <Link
                   key={outro.slug}
                   to={outro.rota}
+                  data-link-cargo={outro.slug}
                   className="flex flex-col justify-between border-2 border-ink bg-box p-5 transition-colors duration-200 hover:bg-paper"
                 >
                   <div>
