@@ -17,7 +17,11 @@ type BotaoHotmartProps = {
   fallbackHref?: string;
   fallbackLabel?: string;
   className?: string;
+  /** Posição do botão na página (topo, meio, fim, barra-mobile), para medir qual CTA leva ao checkout. */
+  posicao?: CtaPosicao;
 };
+
+export type CtaPosicao = "topo" | "meio" | "fim" | "barra-mobile";
 
 /**
  * Botão de compra via Hotmart.
@@ -34,6 +38,7 @@ export function BotaoHotmart({
   fallbackHref = "#avisos",
   fallbackLabel = "Avise-me quando abrir o checkout",
   className = "",
+  posicao,
 }: BotaoHotmartProps) {
   const [href, setHref] = useState(url);
 
@@ -55,6 +60,7 @@ export function BotaoHotmart({
       sendCheckoutClick({
         event: "checkout_click",
         cargo: cargoSlug,
+        ...(posicao ? { posicao } : {}),
         src: parsed.searchParams.get("src") ?? "",
         sck: parsed.searchParams.get("sck") ?? "",
         path: window.location.pathname,
@@ -64,12 +70,18 @@ export function BotaoHotmart({
       // URL inesperada: não bloqueia a ida ao checkout.
     }
     if (cargoSlug) {
-      trackPixelEvent("InitiateCheckout", { content_name: cargoSlug, content_type: "product", ...PIXEL_PRICE_BRL });
+      trackPixelEvent("InitiateCheckout", {
+        content_name: cargoSlug,
+        content_type: "product",
+        ...PIXEL_PRICE_BRL,
+        ...(posicao ? { cta_position: posicao } : {}),
+      });
       trackGaEvent("begin_checkout", {
         currency: "BRL",
         value: 49,
         cargo: cargoSlug,
         items: [{ item_id: cargoSlug, item_name: cargoSlug, price: 49 }],
+        ...(posicao ? { cta_position: posicao } : {}),
       });
     }
   }
@@ -83,6 +95,7 @@ export function BotaoHotmart({
         onClick={onClick}
         onAuxClick={onClick}
         data-hotmart-checkout={cargoSlug || undefined}
+        data-cta-position={posicao}
         className={
           "inline-flex min-h-12 items-center justify-center gap-2 bg-accent px-6 text-sm font-bold tracking-wide text-paper uppercase transition-colors duration-200 hover:bg-ink " +
           className

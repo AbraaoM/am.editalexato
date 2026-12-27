@@ -60,6 +60,67 @@ function ListaMaterias({
   );
 }
 
+/**
+ * Texto do bloco da amostra grátis. O PDF é único para os 4 cargos e traz questões comentadas do
+ * Cargo 3; nas páginas dos Cargos 1, 2 e 4 o texto diz isso de forma explícita, sem sugerir que a
+ * amostra traz questões do próprio cargo.
+ */
+function descricaoAmostra(cargo: AnpdCargo): string {
+  const abertura =
+    cargo.numero === 3
+      ? "Amostra grátis: veja o formato da apostila deste cargo (Cargo 3)."
+      : "Amostra grátis: veja o formato da apostila (exemplo do Cargo 3).";
+  return `${abertura} Informe seu e-mail e marque a autorização: o download do PDF é liberado na hora, aqui mesmo. Você também passa a receber avisos sobre retificações do Edital nº 1/2026 da ANPD e novos editais.`;
+}
+
+/** Garantia em destaque, sempre junto do preço. */
+export function GarantiaSeteDias({ className = "" }: { className?: string }) {
+  return (
+    <span
+      data-testid="garantia-7-dias"
+      className={
+        "inline-flex items-center border-2 border-ink bg-paper px-2 py-0.5 text-xs font-bold tracking-wide text-ink uppercase " +
+        className
+      }
+    >
+      Garantia de 7 dias
+    </span>
+  );
+}
+
+/** Bloco de compra repetido no meio e no fim da página, com o mesmo botão/link Hotmart do cargo. */
+export function BlocoCompraRepetido({ cargo, posicao }: { cargo: AnpdCargo; posicao: "meio" | "fim" }) {
+  return (
+    <section
+      aria-label={`Comprar a apostila do Cargo ${cargo.numero}`}
+      data-testid={`bloco-compra-${posicao}`}
+      className="border-t-2 border-ink bg-box"
+    >
+      <div className="mx-auto flex w-full max-w-5xl flex-col gap-5 px-5 py-10 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <p className="text-xs font-bold tracking-widest text-accent uppercase">
+            Apostila Cargo {cargo.numero} · {cargo.nome}
+          </p>
+          <div className="mt-2 flex flex-wrap items-center gap-3">
+            <p className="text-2xl font-bold tabular-nums">{cargo.preco}</p>
+            <GarantiaSeteDias />
+          </div>
+          <p className="mt-2 text-xs text-muted">PDF imediato pela Hotmart. Material independente, não oficial.</p>
+        </div>
+        <BotaoHotmart
+          url={cargo.hotmartUrl}
+          cargoSlug={cargo.slug}
+          label={`Comprar apostila Cargo ${cargo.numero}`}
+          fallbackHref="#avisos"
+          fallbackLabel="Avise-me quando o checkout abrir"
+          posicao={posicao}
+          className="shrink-0"
+        />
+      </div>
+    </section>
+  );
+}
+
 const PREVIAS = [
   {
     src: "/amostras/previa/previa-1-apresentacao.webp",
@@ -124,8 +185,11 @@ export function BarraCompraMobile({ cargo }: { cargo: AnpdCargo }) {
     >
       <div className="mx-auto flex max-w-5xl items-center justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-lg leading-tight font-bold tabular-nums">{cargo.preco}</p>
-          <p className="text-[11px] leading-tight text-muted">PDF imediato · garantia de 7 dias</p>
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+            <p className="text-lg leading-tight font-bold tabular-nums">{cargo.preco}</p>
+            <GarantiaSeteDias className="px-1.5 py-0 text-[10px]" />
+          </div>
+          <p className="text-[11px] leading-tight text-muted">PDF imediato</p>
         </div>
         <BotaoHotmart
           url={cargo.hotmartUrl}
@@ -133,6 +197,7 @@ export function BarraCompraMobile({ cargo }: { cargo: AnpdCargo }) {
           label="Comprar"
           fallbackHref="#avisos"
           fallbackLabel="Avise-me"
+          posicao="barra-mobile"
           className="shrink-0 px-5"
         />
       </div>
@@ -224,7 +289,10 @@ export function AnpdSalesPage({ cargo }: { cargo: AnpdCargo }) {
                   <p className="text-xs font-bold tracking-widest text-accent uppercase">
                     {cargo.hotmartUrl ? "Checkout aberto na Hotmart" : "Lançamento em preparação"}
                   </p>
-                  <p className="mt-1 text-2xl font-bold tabular-nums">{cargo.preco}</p>
+                  <div className="mt-1 flex flex-wrap items-center gap-3">
+                    <p className="text-2xl font-bold tabular-nums">{cargo.preco}</p>
+                    <GarantiaSeteDias />
+                  </div>
                 </div>
                 <p className="text-xs text-muted">Responsável editorial: {AUTOR}</p>
               </div>
@@ -236,6 +304,7 @@ export function AnpdSalesPage({ cargo }: { cargo: AnpdCargo }) {
                   label={`Comprar apostila Cargo ${cargo.numero}`}
                   fallbackHref="#avisos"
                   fallbackLabel="Avise-me quando o checkout abrir"
+                  posicao="topo"
                 />
                 <a
                   href="#avisos"
@@ -355,12 +424,15 @@ export function AnpdSalesPage({ cargo }: { cargo: AnpdCargo }) {
           </div>
         </section>
 
+        {/* Compra no meio da página, logo após o conteúdo programático */}
+        <BlocoCompraRepetido cargo={cargo} posicao="meio" />
+
         {/* Prévia de páginas reais da amostra, antes do formulário */}
         <PreviaApostila />
 
         {/* Formulário de captura de lead */}
         <section className="mx-auto w-full max-w-5xl px-5 pb-14">
-          <FormOptin slug={cargo.slug} source="pagina-anpd" />
+          <FormOptin slug={cargo.slug} source="pagina-anpd" description={descricaoAmostra(cargo)} />
         </section>
 
                 {/* Perguntas frequentes (só fatos do edital e das condições de compra) */}
@@ -377,6 +449,9 @@ export function AnpdSalesPage({ cargo }: { cargo: AnpdCargo }) {
             </dl>
           </div>
         </section>
+
+        {/* Compra no fim da página */}
+        <BlocoCompraRepetido cargo={cargo} posicao="fim" />
 
         {/* Outros cargos ANPD */}
         <section className="border-t-2 border-ink">
