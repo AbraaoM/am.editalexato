@@ -29,7 +29,7 @@ export function FormOptin({
   slug,
   source = "pagina-anpd",
   heading = "Baixe a amostra grátis em PDF",
-  description = "Informe seu e-mail e marque a autorização: o download da Amostra Grátis em PDF (Conhecimentos Básicos da ANPD + questões comentadas do Cargo 3) é liberado na hora, aqui mesmo. Você também passa a receber avisos sobre retificações do Edital nº 1/2026 da ANPD e novos editais.",
+  description = "Amostra grátis: veja o formato da apostila (exemplo do Cargo 3). Informe seu e-mail e marque a autorização: o download do PDF é liberado na hora, aqui mesmo. Você também passa a receber avisos sobre retificações do Edital nº 1/2026 da ANPD e novos editais.",
 }: FormOptinProps) {
   const emailId = useId();
   const consentId = useId();
