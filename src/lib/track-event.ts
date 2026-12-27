@@ -10,6 +10,8 @@ export type TrackRecord = {
   sck: string;
   path: string;
   utms: UtmParams;
+  /** Posição do botão clicado, quando informada. */
+  posicao?: string;
   at: string;
 };
 
@@ -34,6 +36,9 @@ export function parseTrackPayload(body: unknown, now: Date = new Date()): TrackR
     sck: sanitizeTrackingValue(data.sck, 255),
     path,
     utms,
+    ...(typeof data.posicao === "string" && /^(topo|meio|fim|barra-mobile)$/.test(data.posicao)
+      ? { posicao: data.posicao }
+      : {}),
     at: now.toISOString(),
   };
 }
