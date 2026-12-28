@@ -16,12 +16,14 @@ import { Route as AnpdQualquerFormacaoRouteImport } from './routes/anpd-qualquer
 import { Route as AnpdTecnologiaDaInformacaoRouteImport } from './routes/anpd-tecnologia-da-informacao'
 import { Route as InternoRouteImport } from './routes/interno'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as PainelRouteImport } from './routes/painel'
 import { Route as PrivacidadeRouteImport } from './routes/privacidade'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TermosRouteImport } from './routes/termos'
 import { Route as ApiLeadsRouteImport } from './routes/api/leads'
 import { Route as ApiMcpRouteImport } from './routes/api/mcp'
+import { Route as ApiPainelKpisRouteImport } from './routes/api/painel-kpis'
 import { Route as ApiTrackRouteImport } from './routes/api/track'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 
@@ -61,6 +63,11 @@ const LoginRoute = LoginRouteImport.update({
   path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PainelRoute = PainelRouteImport.update({
+  id: '/painel',
+  path: '/painel',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PrivacidadeRoute = PrivacidadeRouteImport.update({
   id: '/privacidade',
   path: '/privacidade',
@@ -91,6 +98,11 @@ const ApiMcpRoute = ApiMcpRouteImport.update({
   path: '/api/mcp',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPainelKpisRoute = ApiPainelKpisRouteImport.update({
+  id: '/api/painel-kpis',
+  path: '/api/painel-kpis',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiTrackRoute = ApiTrackRouteImport.update({
   id: '/api/track',
   path: '/api/track',
@@ -110,12 +122,14 @@ export interface FileRoutesByFullPath {
   '/anpd-tecnologia-da-informacao': typeof AnpdTecnologiaDaInformacaoRoute
   '/interno': typeof InternoRoute
   '/login': typeof LoginRoute
+  '/painel': typeof PainelRoute
   '/privacidade': typeof PrivacidadeRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/termos': typeof TermosRoute
   '/api/leads': typeof ApiLeadsRoute
   '/api/mcp': typeof ApiMcpRoute
+  '/api/painel-kpis': typeof ApiPainelKpisRoute
   '/api/track': typeof ApiTrackRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
 }
@@ -127,12 +141,14 @@ export interface FileRoutesByTo {
   '/anpd-tecnologia-da-informacao': typeof AnpdTecnologiaDaInformacaoRoute
   '/interno': typeof InternoRoute
   '/login': typeof LoginRoute
+  '/painel': typeof PainelRoute
   '/privacidade': typeof PrivacidadeRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/termos': typeof TermosRoute
   '/api/leads': typeof ApiLeadsRoute
   '/api/mcp': typeof ApiMcpRoute
+  '/api/painel-kpis': typeof ApiPainelKpisRoute
   '/api/track': typeof ApiTrackRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
 }
@@ -145,12 +161,14 @@ export interface FileRoutesById {
   '/anpd-tecnologia-da-informacao': typeof AnpdTecnologiaDaInformacaoRoute
   '/interno': typeof InternoRoute
   '/login': typeof LoginRoute
+  '/painel': typeof PainelRoute
   '/privacidade': typeof PrivacidadeRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/termos': typeof TermosRoute
   '/api/leads': typeof ApiLeadsRoute
   '/api/mcp': typeof ApiMcpRoute
+  '/api/painel-kpis': typeof ApiPainelKpisRoute
   '/api/track': typeof ApiTrackRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
 }
@@ -164,12 +182,14 @@ export interface FileRouteTypes {
     | '/anpd-tecnologia-da-informacao'
     | '/interno'
     | '/login'
+    | '/painel'
     | '/privacidade'
     | '/robots.txt'
     | '/sitemap.xml'
     | '/termos'
     | '/api/leads'
     | '/api/mcp'
+    | '/api/painel-kpis'
     | '/api/track'
     | '/api/auth/$'
   fileRoutesByTo: FileRoutesByTo
@@ -181,12 +201,14 @@ export interface FileRouteTypes {
     | '/anpd-tecnologia-da-informacao'
     | '/interno'
     | '/login'
+    | '/painel'
     | '/privacidade'
     | '/robots.txt'
     | '/sitemap.xml'
     | '/termos'
     | '/api/leads'
     | '/api/mcp'
+    | '/api/painel-kpis'
     | '/api/track'
     | '/api/auth/$'
   id:
@@ -198,12 +220,14 @@ export interface FileRouteTypes {
     | '/anpd-tecnologia-da-informacao'
     | '/interno'
     | '/login'
+    | '/painel'
     | '/privacidade'
     | '/robots.txt'
     | '/sitemap.xml'
     | '/termos'
     | '/api/leads'
     | '/api/mcp'
+    | '/api/painel-kpis'
     | '/api/track'
     | '/api/auth/$'
   fileRoutesById: FileRoutesById
@@ -216,12 +240,14 @@ export interface RootRouteChildren {
   AnpdTecnologiaDaInformacaoRoute: typeof AnpdTecnologiaDaInformacaoRoute
   InternoRoute: typeof InternoRoute
   LoginRoute: typeof LoginRoute
+  PainelRoute: typeof PainelRoute
   PrivacidadeRoute: typeof PrivacidadeRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TermosRoute: typeof TermosRoute
   ApiLeadsRoute: typeof ApiLeadsRoute
   ApiMcpRoute: typeof ApiMcpRoute
+  ApiPainelKpisRoute: typeof ApiPainelKpisRoute
   ApiTrackRoute: typeof ApiTrackRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
 }
@@ -277,6 +303,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/painel': {
+      id: '/painel'
+      path: '/painel'
+      fullPath: '/painel'
+      preLoaderRoute: typeof PainelRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/privacidade': {
       id: '/privacidade'
       path: '/privacidade'
@@ -319,6 +352,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiMcpRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/painel-kpis': {
+      id: '/api/painel-kpis'
+      path: '/api/painel-kpis'
+      fullPath: '/api/painel-kpis'
+      preLoaderRoute: typeof ApiPainelKpisRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/track': {
       id: '/api/track'
       path: '/api/track'
@@ -344,12 +384,14 @@ const rootRouteChildren: RootRouteChildren = {
   AnpdTecnologiaDaInformacaoRoute: AnpdTecnologiaDaInformacaoRoute,
   InternoRoute: InternoRoute,
   LoginRoute: LoginRoute,
+  PainelRoute: PainelRoute,
   PrivacidadeRoute: PrivacidadeRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TermosRoute: TermosRoute,
   ApiLeadsRoute: ApiLeadsRoute,
   ApiMcpRoute: ApiMcpRoute,
+  ApiPainelKpisRoute: ApiPainelKpisRoute,
   ApiTrackRoute: ApiTrackRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
 }
