@@ -1,14 +1,17 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 import { useRouterState } from "@tanstack/react-router";
 import { GA_MEASUREMENT_ID, META_PIXEL_ID } from "@/config/launch";
 import { ANPD_SLUGS } from "@/config/anpd";
 import {
   captureUtms,
+  COOKIE_CONSENT_SERVER,
+  getCookieConsentSnapshot,
   initGoogleAnalytics,
   initMetaPixel,
   normalizeGaMeasurementId,
   normalizePixelId,
   PIXEL_PRICE_BRL,
+  subscribeCookieConsent,
   trackGaEvent,
   trackPixelEvent,
 } from "@/lib/tracking";
@@ -23,7 +26,7 @@ function cargoFromPath(pathname: string): string | null {
 
 /**
  * Guarda as UTMs da visita (sessionStorage) em toda navegação e, só quando
- * NEXT_PUBLIC_META_PIXEL_ID está configurado, carrega o Meta Pixel:
+ * NEXT_PUBLIC_META_PIXEL_ID está configurado e o visitante aceitou o aviso de cookies, carrega o Meta Pixel:
  * PageView (carga inicial + navegação client-side) e ViewContent nas rotas /anpd-*.
  * Sem Pixel configurado, não injeta nada.
  *
@@ -33,6 +36,11 @@ function cargoFromPath(pathname: string): string | null {
 export function TrackingProvider() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const search = useRouterState({ select: (s) => s.location.searchStr });
+  const { consent } = useSyncExternalStore(
+    subscribeCookieConsent,
+    getCookieConsentSnapshot,
+    () => COOKIE_CONSENT_SERVER,
+  );
   const initialized = useRef(false);
   const lastPath = useRef<string | null>(null);
   const gaInitialized = useRef(false);
@@ -45,6 +53,11 @@ export function TrackingProvider() {
 
   useEffect(() => {
     if (!PIXEL_ID) return;
+    if (consent !== "accepted") {
+      initialized.current = false;
+      lastPath.current = null;
+      return;
+    }
     if (!initialized.current) {
       initialized.current = initMetaPixel(PIXEL_ID);
     } else if (lastPath.current !== pathname) {
@@ -57,7 +70,7 @@ export function TrackingProvider() {
       }
     }
     lastPath.current = pathname;
-  }, [pathname]);
+  }, [pathname, consent]);
 
   useEffect(() => {
     if (!GA_ID) return;

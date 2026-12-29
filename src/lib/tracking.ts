@@ -231,7 +231,140 @@ export function sendCheckoutClick(payload: CheckoutClick): boolean {
   }
 }
 
+// ---------------------------------------------------------------- Consentimento de cookies de anúncios
+
+export const COOKIE_CONSENT_KEY = "editalexato_cookie_consent";
+export type CookieConsent = "accepted" | "declined";
+const COOKIE_CONSENT_EVENT = "editalexato:cookie-consent";
+
+type CookieConsentSnapshot = {
+  consent: CookieConsent | null;
+  open: boolean;
+};
+
+export const COOKIE_CONSENT_SERVER: CookieConsentSnapshot = { consent: null, open: false };
+let consentSnapshot: CookieConsentSnapshot = COOKIE_CONSENT_SERVER;
+let memoryOnly = false;
+
+function parseConsent(value: unknown): CookieConsent | null {
+  return value === "accepted" || value === "declined" ? value : null;
+}
+
+function readStoredConsent(): CookieConsent | null {
+  try {
+    const stored = parseConsent(window.localStorage.getItem(COOKIE_CONSENT_KEY));
+    return memoryOnly ? consentSnapshot.consent : stored;
+  } catch {
+    return consentSnapshot.consent;
+  }
+}
+
+export function readCookieConsent(): CookieConsent | null {
+  if (typeof window === "undefined") return null;
+  return readStoredConsent();
+}
+
+export function getCookieConsentSnapshot(): CookieConsentSnapshot {
+  return consentSnapshot;
+}
+
+function publishConsent(consent: CookieConsent | null, open: boolean) {
+  if (
+    consentSnapshot.consent === consent &&
+    consentSnapshot.open === open &&
+    consentSnapshot !== COOKIE_CONSENT_SERVER
+  )
+    return;
+  consentSnapshot = { consent, open };
+  window.dispatchEvent(new Event(COOKIE_CONSENT_EVENT));
+}
+
+function stopMetaPixel() {
+  try {
+    if (typeof window !== "undefined" && typeof window.fbq === "function" && metaPixelId) {
+      window.fbq("consent", "revoke");
+    }
+    if (typeof document !== "undefined") {
+      for (const name of ["_fbp", "_fbc"]) {
+        document.cookie = `${name}=; Max-Age=0; path=/`;
+        const host = window.location?.hostname;
+        if (host) {
+          document.cookie = `${name}=; Max-Age=0; path=/; domain=${host}`;
+          document.cookie = `${name}=; Max-Age=0; path=/; domain=.${host}`;
+        }
+      }
+    }
+  } catch {
+    // A revogação continua valendo: os eventos verificam o consentimento antes de enviar.
+  }
+}
+
+export function setCookieConsent(consent: CookieConsent): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(COOKIE_CONSENT_KEY, consent);
+    memoryOnly = false;
+  } catch {
+    memoryOnly = true;
+    try {
+      window.localStorage.removeItem(COOKIE_CONSENT_KEY);
+    } catch {
+      // Sem armazenamento: a escolha vale apenas nesta página.
+    }
+  }
+  consentSnapshot = { consent, open: false };
+  if (consent === "declined" && metaPixelId) stopMetaPixel();
+  window.dispatchEvent(new Event(COOKIE_CONSENT_EVENT));
+}
+
+/** Reabre o aviso para o visitante mudar ou revogar a escolha. */
+export function reopenCookieConsent(): void {
+  if (typeof window === "undefined") return;
+  consentSnapshot = { consent: readCookieConsent(), open: true };
+  window.dispatchEvent(new Event(COOKIE_CONSENT_EVENT));
+}
+
+function refreshConsentFromStorage(event?: StorageEvent) {
+  if (event && event.key !== null && event.key !== COOKIE_CONSENT_KEY) return;
+  if (event) memoryOnly = false;
+  const consent = readCookieConsent();
+  if (consent !== "accepted" && metaPixelId) stopMetaPixel();
+  publishConsent(consent, consent === null || consentSnapshot.open);
+}
+
+const consentListeners = new Set<() => void>();
+function onConsentStorage(event: StorageEvent) {
+  refreshConsentFromStorage(event);
+}
+function onConsentChange() {
+  for (const listener of consentListeners) listener();
+}
+
+export function subscribeCookieConsent(listener: () => void): () => void {
+  if (typeof window === "undefined") return () => undefined;
+  if (consentListeners.size === 0) {
+    window.addEventListener("storage", onConsentStorage);
+    window.addEventListener(COOKIE_CONSENT_EVENT, onConsentChange);
+  }
+  consentListeners.add(listener);
+  if (consentSnapshot === COOKIE_CONSENT_SERVER) {
+    const consent = readCookieConsent();
+    publishConsent(consent, consent === null);
+  } else {
+    listener();
+  }
+  return () => {
+    consentListeners.delete(listener);
+    if (consentListeners.size === 0) {
+      window.removeEventListener("storage", onConsentStorage);
+      window.removeEventListener(COOKIE_CONSENT_EVENT, onConsentChange);
+    }
+  };
+}
+
 // ---------------------------------------------------------------- Meta Pixel
+
+let metaPixelId: string | null = null;
 
 type Fbq = ((...args: unknown[]) => void) & { queue?: unknown[]; loaded?: boolean };
 
@@ -252,13 +385,20 @@ export function normalizePixelId(raw: unknown): string {
 export const META_PIXEL_SCRIPT_SRC = "https://connect.facebook.net/en_US/fbevents.js";
 
 /**
- * Carrega o Meta Pixel e dispara o PageView inicial. Sem ID válido, não faz nada
+ * Carrega o Meta Pixel e dispara o PageView inicial somente após o visitante aceitar.
+ * Sem consentimento ou sem ID válido, não faz nada
  * (nenhum <script>, nenhuma requisição a connect.facebook.net).
  */
 export function initMetaPixel(pixelId: unknown): boolean {
   const id = normalizePixelId(pixelId);
   if (!id || typeof window === "undefined" || typeof document === "undefined") return false;
+  if (readCookieConsent() !== "accepted") return false;
   try {
+    if (metaPixelId === id && typeof window.fbq === "function") {
+      window.fbq("consent", "grant");
+      window.fbq("track", "PageView");
+      return true;
+    }
     if (!window.fbq) {
       const fbq = function (...args: unknown[]) {
         const f = fbq as Fbq & { callMethod?: (...a: unknown[]) => void };
@@ -279,8 +419,10 @@ export function initMetaPixel(pixelId: unknown): boolean {
       if (first?.parentNode) first.parentNode.insertBefore(script, first);
       else document.head.appendChild(script);
     }
+    window.fbq("consent", "grant");
     window.fbq("init", id);
     window.fbq("track", "PageView");
+    metaPixelId = id;
     return true;
   } catch {
     return false;
@@ -291,6 +433,7 @@ export function initMetaPixel(pixelId: unknown): boolean {
 export function trackPixelEvent(event: string, params?: Record<string, unknown>): boolean {
   try {
     if (typeof window === "undefined" || typeof window.fbq !== "function") return false;
+    if (readCookieConsent() !== "accepted") return false;
     if (params) window.fbq("track", event, params);
     else window.fbq("track", event);
     return true;
@@ -341,6 +484,12 @@ export function initGoogleAnalytics(rawId: string | undefined | null): boolean {
         window.dataLayer?.push(arguments);
       };
     }
+    window.gtag("consent", "default", {
+      ad_storage: "denied",
+      ad_user_data: "denied",
+      ad_personalization: "denied",
+      analytics_storage: "granted",
+    });
     if (!document.querySelector(`script[data-ga-measurement="${id}"]`)) {
       const script = document.createElement("script");
       script.async = true;
@@ -349,7 +498,11 @@ export function initGoogleAnalytics(rawId: string | undefined | null): boolean {
       document.head.appendChild(script);
     }
     window.gtag("js", new Date());
-    window.gtag("config", id, { send_page_view: false });
+    window.gtag("config", id, {
+      send_page_view: false,
+      allow_google_signals: false,
+      allow_ad_personalization_signals: false,
+    });
     gaInitializedId = id;
     return true;
   } catch {

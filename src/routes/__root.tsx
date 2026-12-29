@@ -5,6 +5,7 @@ import appCss from "../styles.css?url";
 import { SITE_URL } from "@/config/launch";
 import { googleSiteVerification } from "@/config/seo";
 import { TrackingProvider } from "@/components/tracking-provider";
+import { CookieConsentBanner } from "@/components/cookie-consent";
 
 const APP_NAME = "EditalExato";
 
@@ -45,6 +46,7 @@ export const Route = createRootRoute({
         <AuthProvider>
           <Outlet />
         </AuthProvider>
+        <CookieConsentBanner />
         <Scripts />
       </body>
     </html>

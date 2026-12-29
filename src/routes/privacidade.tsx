@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { absoluteUrl, META_PIXEL_ID } from "@/config/launch";
-import { normalizePixelId } from "@/lib/tracking";
+import { normalizePixelId, reopenCookieConsent } from "@/lib/tracking";
 import { CONTATO_PRIVACIDADE, CONTROLADOR, LegalPage, Section } from "@/components/legal-page";
 
 export const Route = createFileRoute("/privacidade")({
@@ -71,14 +71,16 @@ function Privacidade() {
           <li>
             <span className="font-bold">Google Analytics 4</span>, do Google: registra páginas
             visitadas, origem da visita, tipo de dispositivo, solicitação da amostra grátis e
-            cliques nos botões de compra.
+            cliques nos botões de compra. Os recursos de publicidade e de personalização de anúncios
+            do Google ficam desativados.
           </li>
           <li>
             <span className="font-bold">Meta Pixel</span>, da Meta (Facebook e Instagram)
-            {PIXEL_ATIVO ? "" : " (ainda não ativado)"}: registra as páginas visitadas, a
-            visualização das páginas dos cargos, a solicitação da amostra grátis e os cliques nos
-            botões de compra. A Meta também pode usar esses dados conforme a própria política,
-            inclusive para personalizar anúncios.
+            {PIXEL_ATIVO ? "" : " (ainda não ativado)"}: só é carregado depois que você clica em
+            "Aceitar" no aviso de cookies. Registra as páginas visitadas, a visualização das páginas
+            dos cargos, a solicitação da amostra grátis e os cliques nos botões de compra. A Meta
+            também pode usar esses dados conforme a própria política, inclusive para personalizar
+            anúncios.
           </li>
         </ul>
         <p>
@@ -89,11 +91,24 @@ function Privacidade() {
         </p>
         <p>
           <span className="font-bold">Base legal.</span> A medição de visitas e do resultado dos
-          anúncios é feita com base no legítimo interesse do Edital Exato (art. 7º, IX, e art. 10 da
-          LGPD), limitada ao necessário e respeitando seus direitos. Você pode se opor a qualquer
-          momento (art. 18, § 2º). Se alguma finalidade passar a depender de consentimento (art. 7º,
-          I), ele será pedido antes e poderá ser revogado quando quiser.
+          anúncios pelo Google Analytics 4 é feita com base no legítimo interesse do Edital Exato
+          (art. 7º, IX, e art. 10 da LGPD), limitada ao necessário e respeitando seus direitos. Você
+          pode se opor a qualquer momento (art. 18, § 2º).
         </p>
+        <p>
+          Os cookies de anúncios, usados pelo Meta Pixel, têm como base legal o seu{" "}
+          <span className="font-bold">consentimento</span> (art. 7º, I, da LGPD), dado pelo aviso de
+          cookies exibido no site. Sem esse aceite, o Meta Pixel não é carregado. Você pode recusar
+          sem perder o acesso ao site. Sua escolha fica salva no armazenamento local do navegador e
+          pode ser alterada ou revogada quando quiser, aqui nesta página.
+        </p>
+        <button
+          type="button"
+          onClick={reopenCookieConsent}
+          className="min-h-11 rounded-md border border-rule bg-white px-4 text-sm font-medium text-ink hover:bg-paper focus-visible:outline-2 focus-visible:outline-offset-2"
+        >
+          Alterar escolha de cookies
+        </button>
         <p>
           <span className="font-bold">Como desativar.</span> Você pode bloquear ou apagar os cookies
           nas configurações do navegador. Para o Google Analytics, existe o{" "}

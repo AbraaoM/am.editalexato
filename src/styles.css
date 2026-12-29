@@ -35,3 +35,10 @@
     color: var(--color-paper);
   }
 }
+
+/* Evita empilhar o aviso de cookies e a barra de compra no celular. */
+@media (max-width: 767px) {
+  body:has([data-testid="cookie-consent"]:not([data-placement="hidden"])) [data-testid="barra-compra-mobile"] {
+    visibility: hidden;
+  }
+}

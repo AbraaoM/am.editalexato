@@ -6,6 +6,9 @@ import {
   captureUtms,
   initGoogleAnalytics,
   initMetaPixel,
+  COOKIE_CONSENT_KEY,
+  readCookieConsent,
+  setCookieConsent,
   loadStoredUtms,
   normalizeGaMeasurementId,
   normalizePixelId,
@@ -229,6 +232,13 @@ describe("Meta Pixel", () => {
     const prevWindow = g.window;
     const prevDocument = g.document;
     const win: Record<string, unknown> = {};
+    const saved = new Map<string, string>();
+    win.localStorage = {
+      getItem: (key: string) => saved.get(key) ?? null,
+      setItem: (key: string, value: string) => saved.set(key, value),
+      removeItem: (key: string) => saved.delete(key),
+    };
+    win.dispatchEvent = () => true;
     g.window = win;
     g.document = {
       createElement: () => fakeScript,
@@ -238,9 +248,23 @@ describe("Meta Pixel", () => {
     try {
       assert.equal(initMetaPixel(""), false);
       assert.equal(appended.length, 0);
+      // Sem escolha ou com recusa, nada é carregado.
+      assert.equal(initMetaPixel("1234567890"), false);
+      setCookieConsent("declined");
+      assert.equal(saved.get(COOKIE_CONSENT_KEY), "declined");
+      assert.equal(initMetaPixel("1234567890"), false);
+      assert.equal(appended.length, 0);
+      assert.equal(win.fbq, undefined);
+      saved.set(COOKIE_CONSENT_KEY, "valor-invalido");
+      assert.equal(initMetaPixel("1234567890"), false);
+
+      setCookieConsent("accepted");
+      assert.equal(readCookieConsent(), "accepted");
+      assert.equal(saved.get(COOKIE_CONSENT_KEY), "accepted");
       assert.equal(initMetaPixel("1234567890"), true);
       assert.equal(appended[0]?.src, "https://connect.facebook.net/en_US/fbevents.js");
-      const fbq = win.fbq as { queue: unknown[][] };
+      const fbq = win.fbq as unknown as { queue: unknown[][] };
+      assert.deepEqual(fbq.queue.splice(0, 1), [["consent", "grant"]]);
       assert.deepEqual(fbq.queue[0], ["init", "1234567890"]);
       assert.deepEqual(fbq.queue[1], ["track", "PageView"]);
       assert.equal(
@@ -252,6 +276,27 @@ describe("Meta Pixel", () => {
         "InitiateCheckout",
         { content_name: "anpd-direito", value: 49, currency: "BRL" },
       ]);
+
+      setCookieConsent("declined");
+      assert.deepEqual(fbq.queue[3], ["consent", "revoke"]);
+      assert.equal(trackPixelEvent("Lead"), false);
+      assert.equal(initMetaPixel("1234567890"), false);
+      assert.equal(fbq.queue.length, 4);
+
+      // Armazenamento bloqueado: sem erro.
+      win.localStorage = {
+        getItem() {
+          throw new Error("bloqueado");
+        },
+        setItem() {
+          throw new Error("bloqueado");
+        },
+        removeItem() {
+          throw new Error("bloqueado");
+        },
+      };
+      setCookieConsent("declined");
+      assert.equal(readCookieConsent(), "declined");
     } finally {
       g.window = prevWindow;
       g.document = prevDocument;
@@ -319,16 +364,34 @@ describe("Google Analytics 4", () => {
       const dataLayer = win.dataLayer as unknown[];
       assert.ok(Array.isArray(dataLayer));
       const calls = dataLayer.map((a) => Array.from(a as ArrayLike<unknown>));
+      assert.deepEqual(calls.shift(), [
+        "consent",
+        "default",
+        {
+          ad_storage: "denied",
+          ad_user_data: "denied",
+          ad_personalization: "denied",
+          analytics_storage: "granted",
+        },
+      ]);
       assert.equal(calls[0]?.[0], "js");
       assert.ok(calls[0]?.[1] instanceof Date);
-      assert.deepEqual(calls[1], ["config", "G-PMB0YC5WZZ", { send_page_view: false }]);
+      assert.deepEqual(calls[1], [
+        "config",
+        "G-PMB0YC5WZZ",
+        {
+          send_page_view: false,
+          allow_google_signals: false,
+          allow_ad_personalization_signals: false,
+        },
+      ]);
       // O gtag.js ignora arrays: cada item precisa ser um objeto arguments.
       assert.equal(Array.isArray(dataLayer[0]), false);
 
       // Idempotente: segunda chamada não injeta outro script nem reconfigura.
       assert.equal(initGoogleAnalytics("G-PMB0YC5WZZ"), true);
       assert.equal(appended.length, 1);
-      assert.equal((win.dataLayer as unknown[]).length, 2);
+      assert.equal((win.dataLayer as unknown[]).length, 3);
 
       assert.equal(
         trackGaEvent("begin_checkout", {
@@ -340,7 +403,7 @@ describe("Google Analytics 4", () => {
         true,
       );
       assert.equal(trackGaEvent("generate_lead", { content_name: "amostra-gratis-anpd", cargo: "anpd-direito" }), true);
-      const after = (win.dataLayer as unknown[]).map((a) => Array.from(a as ArrayLike<unknown>));
+      const after = (win.dataLayer as unknown[]).map((a) => Array.from(a as ArrayLike<unknown>)).slice(1);
       assert.deepEqual(after[2], [
         "event",
         "begin_checkout",
