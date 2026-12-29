@@ -13,7 +13,7 @@ export function LegalPage({ title, children }: { title: string; children: ReactN
         <h1 className="mt-3 text-3xl leading-none font-bold tracking-[0.01em] text-balance uppercase sm:text-5xl">{title}</h1>
         <div className="mt-5 h-1 w-14 bg-accent" />
         <p className="mt-5 text-sm text-muted">
-          Versão provisória. Vigência: [data a definir]. Texto a ser revisado antes da venda.
+          Vigência: 29 de dezembro de 2026.
         </p>
         <div className="mt-8 space-y-8">{children}</div>
       </main>

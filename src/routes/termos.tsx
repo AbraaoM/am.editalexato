@@ -48,8 +48,9 @@ function Termos() {
       </Section>
       <Section title="6. Alterações e foro">
         <p>
-          Estes termos podem ser atualizados, e a data de vigência será indicada nesta página. Foro: [comarca a definir],
-          sem prejuízo do foro do consumidor previsto em lei.
+          Estes termos podem ser atualizados, e a data de vigência será indicada nesta página. Aplica-se a legislação
+          brasileira, assegurado ao consumidor o direito de recorrer ao foro do seu domicílio, conforme o Código de
+          Defesa do Consumidor.
         </p>
       </Section>
     </LegalPage>

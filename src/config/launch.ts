@@ -18,9 +18,9 @@
 const FALLBACK = {
   siteUrl: "https://editalexato.vercel.app",
   autor: "Equipe Editorial EditalExato",
-  lgpdControladorNome: "[Controlador a definir: nome ou razão social]",
-  lgpdControladorDoc: "[CPF/CNPJ e endereço a definir]",
-  lgpdContatoEmail: "[E-mail de contato para assuntos de privacidade a definir]",
+  lgpdControladorNome: "Abraão Moreira (Microempreendedor Individual)",
+  lgpdControladorDoc: "responsável pelo Edital Exato",
+  lgpdContatoEmail: "editalexato@gmail.com",
 } as const;
 
 /** Lê a variável no servidor (process.env) e, no navegador, o valor embutido pelo Vite. */
