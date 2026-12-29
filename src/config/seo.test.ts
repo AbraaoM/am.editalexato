@@ -14,7 +14,9 @@ import {
   cargoSeoDescription,
   cargoSeoTitle,
   googleSiteVerification,
+  OUTRAS_PAGINAS_SEO,
   homeJsonLd,
+  publicPageHead,
   shareMeta,
 } from "./seo.ts";
 import { sitemapXml } from "../lib/seo.ts";
@@ -25,12 +27,12 @@ const pub = (rel: string) => new URL(`../../public${rel}`, import.meta.url);
 
 describe("SEO: títulos e descrições", () => {
   it("títulos com até 60 caracteres e iguais ao brief", () => {
-    assert.equal(HOME_SEO_TITLE, "Apostilas ANPD 2026/2027 por Cargo · Cebraspe | EditalExato");
+    assert.equal(HOME_SEO_TITLE, "Concurso ANPD 2026: apostilas Cebraspe | EditalExato");
     const esperado = [
-      "Apostila ANPD Cargo 1 Dados e Regulação | EditalExato",
-      "Apostila ANPD Cargo 2 Direito · Cebraspe | EditalExato",
-      "Apostila ANPD Cargo 3 Qualquer Formação | EditalExato",
-      "Apostila ANPD Cargo 4 TI · Cebraspe | EditalExato",
+      "Apostila ANPD 2026: Cargo 1 – Dados e Regulação",
+      "Apostila ANPD 2026: Cargo 2 – Direito | EditalExato",
+      "Apostila ANPD 2026: Cargo 3 – Qualquer Formação",
+      "Apostila ANPD 2026: Cargo 4 – TI | EditalExato",
     ];
     assert.ok(HOME_SEO_TITLE.length <= 60);
     ANPD_CARGOS.forEach((c, i) => {
@@ -38,11 +40,11 @@ describe("SEO: títulos e descrições", () => {
       assert.ok(cargoSeoTitle(c).length <= 60, c.slug);
     });
   });
-  it("meta descriptions entre 120 e 160 caracteres", () => {
+  it("meta descriptions entre 120 e 155 caracteres", () => {
     for (const d of [HOME_SEO_DESCRIPTION, ...ANPD_CARGOS.map(cargoSeoDescription)]) {
-      assert.ok(d.length >= 120 && d.length <= 160, `${d.length}: ${d}`);
+      assert.ok(d.length >= 120 && d.length <= 155, `${d.length}: ${d}`);
     }
-    assert.ok(HOME_SEO_DESCRIPTION.startsWith("Apostilas do concurso ANPD 2026/2027 (Cebraspe)"));
+    assert.ok(HOME_SEO_DESCRIPTION.startsWith("Concurso ANPD 2026 (Cebraspe)"));
   });
   it("as rotas usam os títulos e descrições de seo.ts", () => {
     assert.match(src("../routes/index.tsx"), /HOME_SEO_TITLE/);
@@ -133,7 +135,7 @@ describe("SEO: Open Graph", () => {
 });
 
 describe("SEO: dados estruturados", () => {
-  it("Product por cargo com oferta 49.00 BRL e checkout Hotmart, sem avaliações", () => {
+  it("Product por cargo com oferta 49.00 BRL na página do cargo, sem avaliações", () => {
     for (const c of ANPD_CARGOS) {
       const [product, breadcrumb, faq] = cargoJsonLd(c) as Array<Record<string, any>>;
       assert.equal(product["@type"], "Product");
@@ -142,7 +144,7 @@ describe("SEO: dados estruturados", () => {
       assert.equal(product.offers.price, "49.00");
       assert.equal(product.offers.priceCurrency, "BRL");
       assert.equal(product.offers.availability, "https://schema.org/InStock");
-      assert.equal(product.offers.url, c.hotmartUrl);
+      assert.equal(product.offers.url, "https://editalexato.vercel.app" + c.rota);
       assert.equal(breadcrumb["@type"], "BreadcrumbList");
       assert.equal(breadcrumb.itemListElement[0].name, "Início");
       assert.match(breadcrumb.itemListElement[1].name, new RegExp(`^Cargo ${c.numero}`));
@@ -161,11 +163,11 @@ describe("SEO: dados estruturados", () => {
 });
 
 describe("SEO: sitemap, menu, capas, FAQ e Search Console", () => {
-  it("sitemap tem lastmod 2026-12-23 em cada URL e não lista a amostra", () => {
+  it("sitemap tem lastmod 2026-12-29 em cada URL e não lista a amostra", () => {
     const xml = sitemapXml();
     const urls = xml.match(/<url>/g)?.length ?? 0;
-    const mods = xml.match(/<lastmod>2026-12-23<\/lastmod>/g)?.length ?? 0;
-    assert.equal(urls, 7);
+    const mods = xml.match(/<lastmod>2026-12-29<\/lastmod>/g)?.length ?? 0;
+    assert.equal(urls, 8);
     assert.equal(mods, urls);
     assert.doesNotMatch(xml, /\.pdf|amostra/i);
   });
@@ -210,5 +212,25 @@ describe("SEO: sitemap, menu, capas, FAQ e Search Console", () => {
     if (antes === undefined) delete process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION;
     else process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION = antes;
     assert.match(src("../routes/__root.tsx"), /googleSiteVerification\(\)\s*\?\s*\[/);
+  });
+});
+
+describe("SEO: demais páginas públicas", () => {
+  it("títulos e descrições únicos e dentro dos limites", () => {
+    const paginas = [
+      { title: HOME_SEO_TITLE, description: HOME_SEO_DESCRIPTION },
+      ...ANPD_CARGOS.map((c) => ({ title: cargoSeoTitle(c), description: cargoSeoDescription(c) })),
+      ...Object.values(OUTRAS_PAGINAS_SEO),
+    ];
+    assert.equal(new Set(paginas.map((p) => p.title)).size, paginas.length);
+    assert.equal(new Set(paginas.map((p) => p.description)).size, paginas.length);
+    for (const page of paginas) {
+      assert.ok(page.title.length > 0 && page.title.length <= 60, page.title);
+      assert.ok(page.description.length > 0 && page.description.length <= 155, page.description);
+    }
+    for (const page of Object.values(OUTRAS_PAGINAS_SEO)) {
+      const head = publicPageHead(page);
+      assert.equal(head.links[0].href, "https://editalexato.vercel.app" + page.path);
+    }
   });
 });

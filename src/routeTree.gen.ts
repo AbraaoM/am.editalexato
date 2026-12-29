@@ -14,6 +14,7 @@ import { Route as AnpdDadosERegulacaoRouteImport } from './routes/anpd-dados-e-r
 import { Route as AnpdDireitoRouteImport } from './routes/anpd-direito'
 import { Route as AnpdQualquerFormacaoRouteImport } from './routes/anpd-qualquer-formacao'
 import { Route as AnpdTecnologiaDaInformacaoRouteImport } from './routes/anpd-tecnologia-da-informacao'
+import { Route as ConcursoAnpd2026RouteImport } from './routes/concurso-anpd-2026'
 import { Route as InternoRouteImport } from './routes/interno'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as PainelRouteImport } from './routes/painel'
@@ -53,6 +54,11 @@ const AnpdTecnologiaDaInformacaoRoute =
     path: '/anpd-tecnologia-da-informacao',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ConcursoAnpd2026Route = ConcursoAnpd2026RouteImport.update({
+  id: '/concurso-anpd-2026',
+  path: '/concurso-anpd-2026',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const InternoRoute = InternoRouteImport.update({
   id: '/interno',
   path: '/interno',
@@ -120,6 +126,7 @@ export interface FileRoutesByFullPath {
   '/anpd-direito': typeof AnpdDireitoRoute
   '/anpd-qualquer-formacao': typeof AnpdQualquerFormacaoRoute
   '/anpd-tecnologia-da-informacao': typeof AnpdTecnologiaDaInformacaoRoute
+  '/concurso-anpd-2026': typeof ConcursoAnpd2026Route
   '/interno': typeof InternoRoute
   '/login': typeof LoginRoute
   '/painel': typeof PainelRoute
@@ -139,6 +146,7 @@ export interface FileRoutesByTo {
   '/anpd-direito': typeof AnpdDireitoRoute
   '/anpd-qualquer-formacao': typeof AnpdQualquerFormacaoRoute
   '/anpd-tecnologia-da-informacao': typeof AnpdTecnologiaDaInformacaoRoute
+  '/concurso-anpd-2026': typeof ConcursoAnpd2026Route
   '/interno': typeof InternoRoute
   '/login': typeof LoginRoute
   '/painel': typeof PainelRoute
@@ -159,6 +167,7 @@ export interface FileRoutesById {
   '/anpd-direito': typeof AnpdDireitoRoute
   '/anpd-qualquer-formacao': typeof AnpdQualquerFormacaoRoute
   '/anpd-tecnologia-da-informacao': typeof AnpdTecnologiaDaInformacaoRoute
+  '/concurso-anpd-2026': typeof ConcursoAnpd2026Route
   '/interno': typeof InternoRoute
   '/login': typeof LoginRoute
   '/painel': typeof PainelRoute
@@ -180,6 +189,7 @@ export interface FileRouteTypes {
     | '/anpd-direito'
     | '/anpd-qualquer-formacao'
     | '/anpd-tecnologia-da-informacao'
+    | '/concurso-anpd-2026'
     | '/interno'
     | '/login'
     | '/painel'
@@ -199,6 +209,7 @@ export interface FileRouteTypes {
     | '/anpd-direito'
     | '/anpd-qualquer-formacao'
     | '/anpd-tecnologia-da-informacao'
+    | '/concurso-anpd-2026'
     | '/interno'
     | '/login'
     | '/painel'
@@ -218,6 +229,7 @@ export interface FileRouteTypes {
     | '/anpd-direito'
     | '/anpd-qualquer-formacao'
     | '/anpd-tecnologia-da-informacao'
+    | '/concurso-anpd-2026'
     | '/interno'
     | '/login'
     | '/painel'
@@ -238,6 +250,7 @@ export interface RootRouteChildren {
   AnpdDireitoRoute: typeof AnpdDireitoRoute
   AnpdQualquerFormacaoRoute: typeof AnpdQualquerFormacaoRoute
   AnpdTecnologiaDaInformacaoRoute: typeof AnpdTecnologiaDaInformacaoRoute
+  ConcursoAnpd2026Route: typeof ConcursoAnpd2026Route
   InternoRoute: typeof InternoRoute
   LoginRoute: typeof LoginRoute
   PainelRoute: typeof PainelRoute
@@ -287,6 +300,13 @@ declare module '@tanstack/react-router' {
       path: '/anpd-tecnologia-da-informacao'
       fullPath: '/anpd-tecnologia-da-informacao'
       preLoaderRoute: typeof AnpdTecnologiaDaInformacaoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/concurso-anpd-2026': {
+      id: '/concurso-anpd-2026'
+      path: '/concurso-anpd-2026'
+      fullPath: '/concurso-anpd-2026'
+      preLoaderRoute: typeof ConcursoAnpd2026RouteImport
       parentRoute: typeof rootRouteImport
     }
     '/interno': {
@@ -382,6 +402,7 @@ const rootRouteChildren: RootRouteChildren = {
   AnpdDireitoRoute: AnpdDireitoRoute,
   AnpdQualquerFormacaoRoute: AnpdQualquerFormacaoRoute,
   AnpdTecnologiaDaInformacaoRoute: AnpdTecnologiaDaInformacaoRoute,
+  ConcursoAnpd2026Route: ConcursoAnpd2026Route,
   InternoRoute: InternoRoute,
   LoginRoute: LoginRoute,
   PainelRoute: PainelRoute,

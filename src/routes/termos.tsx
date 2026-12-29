@@ -1,10 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { absoluteUrl } from "@/config/launch";
+import { OUTRAS_PAGINAS_SEO, publicPageHead } from "@/config/seo";
 import { AVISO_LEGAL } from "@/data/catalog";
 import { CONTATO_PRIVACIDADE, CONTROLADOR, LegalPage, Section } from "@/components/legal-page";
 
 export const Route = createFileRoute("/termos")({
-  head: () => ({ meta: [{ title: "EditalExato · Termos de uso" }], links: [{ rel: "canonical", href: absoluteUrl("/termos") }] }),
+  head: () => publicPageHead(OUTRAS_PAGINAS_SEO.termos),
   component: Termos,
 });
 

@@ -16,7 +16,8 @@ export const Route = createFileRoute("/painel")({
   }),
   head: () => ({
     meta: [
-      { title: "Painel de KPIs · EditalExato" },
+      { title: "Painel de KPIs | EditalExato" },
+      { name: "description", content: "Painel interno de acompanhamento dos indicadores do EditalExato." },
       { name: "robots", content: "noindex, nofollow" },
     ],
   }),

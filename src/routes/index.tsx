@@ -128,6 +128,12 @@ function Home() {
               ))}
             </dl>
 
+            <p className="mt-5 text-sm">
+              <Link to="/concurso-anpd-2026" className="inline-flex min-h-11 items-center font-bold underline hover:text-accent">
+                Leia o resumo do edital ANPD 2026: datas, cargos e provas
+              </Link>
+            </p>
+
             {/* 4 Cards de cargos */}
             <div className="mt-8 grid gap-6 md:grid-cols-2">
               {ANPD_CARGOS.map((cargo) => (
@@ -171,7 +177,7 @@ function Home() {
                       to={cargo.rota}
                       className="inline-flex min-h-12 w-full items-center justify-center gap-2 bg-accent px-5 text-sm font-bold tracking-wide text-paper uppercase transition-colors duration-200 hover:bg-ink"
                     >
-                      Ver edital e página do Cargo {cargo.numero}
+                      Ver apostila ANPD · Cargo {cargo.numero}
                       <ArrowUpRight className="size-4" aria-hidden="true" />
                     </Link>
                   </div>

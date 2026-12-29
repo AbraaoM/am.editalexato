@@ -9,23 +9,23 @@ import { SITE_URL, absoluteUrl, readPublicEnv } from "./launch.ts";
 
 export const SITE_NAME = "EditalExato";
 
-export const HOME_SEO_TITLE = "Apostilas ANPD 2026/2027 por Cargo · Cebraspe | EditalExato";
+export const HOME_SEO_TITLE = "Concurso ANPD 2026: apostilas Cebraspe | EditalExato";
 export const HOME_SEO_DESCRIPTION =
-  "Apostilas do concurso ANPD 2026/2027 (Cebraspe), uma por cargo, na ordem do edital, com questões comentadas. Amostra grátis em PDF. R$ 49,00 por cargo.";
+  "Concurso ANPD 2026 (Cebraspe): apostilas por cargo, na ordem do edital, com questões comentadas. Amostra grátis em PDF. R$ 49,00 por cargo.";
 export const HOME_H1 = "Apostilas para o concurso ANPD 2026/2027: uma por cargo";
 
 const CARGO_TITLES: Record<number, string> = {
-  1: "Apostila ANPD Cargo 1 Dados e Regulação | EditalExato",
-  2: "Apostila ANPD Cargo 2 Direito · Cebraspe | EditalExato",
-  3: "Apostila ANPD Cargo 3 Qualquer Formação | EditalExato",
-  4: "Apostila ANPD Cargo 4 TI · Cebraspe | EditalExato",
+  1: "Apostila ANPD 2026: Cargo 1 – Dados e Regulação",
+  2: "Apostila ANPD 2026: Cargo 2 – Direito | EditalExato",
+  3: "Apostila ANPD 2026: Cargo 3 – Qualquer Formação",
+  4: "Apostila ANPD 2026: Cargo 4 – TI | EditalExato",
 };
 
 const CARGO_DESCRIPTIONS: Record<number, string> = {
-  1: "Apostila ANPD 2026/2027 para o Cargo 1 · Dados e Regulação (Cebraspe). Conteúdo na ordem do edital e questões comentadas. Amostra grátis em PDF. R$ 49,00.",
-  2: "Apostila ANPD 2026/2027 para o Cargo 2 · Direito (Cebraspe). Conteúdo na ordem do edital e questões comentadas. Amostra grátis em PDF. R$ 49,00.",
-  3: "Apostila ANPD 2026/2027 para o Cargo 3 · Qualquer Formação (Cebraspe). Conteúdo na ordem do edital e questões comentadas. Amostra grátis em PDF. R$ 49,00.",
-  4: "Apostila ANPD 2026/2027 para o Cargo 4 · Tecnologia da Informação (Cebraspe). Conteúdo na ordem do edital e questões comentadas. Amostra grátis. R$ 49,00.",
+  1: "Apostila ANPD Cebraspe para o Cargo 1 · Dados e Regulação. Conteúdo na ordem do edital, questões comentadas e amostra grátis em PDF. R$ 49,00.",
+  2: "Apostila ANPD Cebraspe para o Cargo 2 · Direito. Conteúdo na ordem do edital, questões comentadas e amostra grátis em PDF. R$ 49,00.",
+  3: "Apostila ANPD Cebraspe para o Cargo 3 · Qualquer Formação. Conteúdo na ordem do edital, questões comentadas e amostra grátis em PDF. R$ 49,00.",
+  4: "Apostila ANPD Cebraspe para o Cargo 4 · Tecnologia da Informação. Conteúdo na ordem do edital, questões comentadas e amostra grátis. R$ 49,00.",
 };
 
 const CAPA_ARQUIVOS: Record<number, string> = {
@@ -91,6 +91,7 @@ export function shareMeta(opts: {
     { name: "twitter:title", content: opts.title, ...keep },
     { name: "twitter:description", content: opts.description, ...keep },
     { name: "twitter:image", content: opts.image, ...keep },
+    { name: "twitter:image:alt", content: opts.imageAlt, ...keep },
   ];
 }
 
@@ -141,7 +142,8 @@ export function cargoJsonLd(cargo: AnpdCargo): JsonLd[] {
       price: "49.00",
       priceCurrency: "BRL",
       availability: "https://schema.org/InStock",
-      url: cargo.hotmartUrl || url,
+      url,
+      seller: { "@type": "Organization", name: SITE_NAME },
     },
   };
   const breadcrumb: JsonLd = {
@@ -166,7 +168,7 @@ export function cargoJsonLd(cargo: AnpdCargo): JsonLd[] {
       acceptedAnswer: { "@type": "Answer", text: f.resposta },
     })),
   };
-  return [product, breadcrumb, faq];
+  return [product, breadcrumb, faq, homeJsonLd()[0]];
 }
 
 export function homeJsonLd(): JsonLd[] {
@@ -202,6 +204,73 @@ export function jsonLdScripts(items: JsonLd[]): Array<{ type: string; children: 
 /** Código de verificação do Google Search Console (meta tag). Vazio = nenhuma meta é emitida. */
 export function googleSiteVerification(): string {
   return readPublicEnv("NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION") ?? "";
+}
+
+export const CONCURSO_PATH = "/concurso-anpd-2026";
+
+/** Metadados das demais páginas públicas. */
+export const OUTRAS_PAGINAS_SEO = {
+  concurso: {
+    path: CONCURSO_PATH,
+    title: "Edital ANPD 2026: datas, salário e cargos | EditalExato",
+    description:
+      "Resumo do concurso ANPD 2026 (Cebraspe) para especialista em regulação: inscrições até 25/01/2027, prova em 18/04/2027, taxa, salário e 4 cargos.",
+  },
+  termos: {
+    path: "/termos",
+    title: "Termos de uso das apostilas | EditalExato",
+    description:
+      "Termos de uso do EditalExato: regras sobre as apostilas independentes, compra pela Hotmart, garantia de 7 dias e uso pessoal do material.",
+  },
+  privacidade: {
+    path: "/privacidade",
+    title: "Política de privacidade e cookies | EditalExato",
+    description:
+      "Saiba quais dados pessoais o EditalExato coleta, para que os utiliza, como funcionam os cookies e a medição de acessos e quais são os seus direitos.",
+  },
+} as const;
+
+export function organizationJsonLd(): JsonLd {
+  const [organization] = homeJsonLd();
+  return organization;
+}
+
+export function publicPageHead(page: (typeof OUTRAS_PAGINAS_SEO)[keyof typeof OUTRAS_PAGINAS_SEO]) {
+  const url = absoluteUrl(page.path);
+  const breadcrumb: JsonLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Início", item: absoluteUrl("/") },
+      { "@type": "ListItem", position: 2, name: page.title.split(" | ")[0], item: url },
+    ],
+  };
+  return {
+    meta: [
+      { title: page.title },
+      { name: "description", content: page.description },
+      ...shareMeta({
+        title: page.title,
+        description: page.description,
+        url,
+        image: HOME_OG_IMAGE_URL,
+        imageAlt: "Capas das apostilas EditalExato para o concurso ANPD 2026/2027, uma por cargo",
+      }),
+    ],
+    links: [{ rel: "canonical", href: url }],
+    scripts: jsonLdScripts([organizationJsonLd(), breadcrumb]),
+  };
+}
+
+/** Áreas que não devem aparecer nos buscadores. */
+export function privatePageHead(title: string, description: string) {
+  return {
+    meta: [
+      { title },
+      { name: "description", content: description },
+      { name: "robots", content: "noindex, nofollow" },
+    ],
+  };
 }
 
 export { SITE_URL };

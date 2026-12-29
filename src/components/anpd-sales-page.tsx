@@ -562,7 +562,7 @@ export function AnpdSalesPage({ cargo }: { cargo: AnpdCargo }) {
                     </p>
                   </div>
                   <span className="mt-4 inline-flex items-center gap-1 text-xs font-bold uppercase underline">
-                    Ver página do cargo
+                    Ver apostila ANPD · Cargo {outro.numero}
                     <ArrowUpRight className="size-3.5" aria-hidden="true" />
                   </span>
                 </Link>

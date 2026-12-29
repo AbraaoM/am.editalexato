@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { AVISO_LEGAL, SLOGAN } from "@/data/catalog";
 import { AUTOR } from "@/config/launch";
 import { Wordmark } from "@/components/wordmark";
+import { ANPD_CARGOS } from "@/config/anpd";
 
 export function Masthead({ compact = false }: { compact?: boolean }) {
   return (
@@ -42,7 +43,17 @@ export function SiteFooter() {
         <p className="mt-3 text-sm font-bold">{SLOGAN}</p>
         <p className="mt-1 text-xs">Responsável editorial: {AUTOR}</p>
         <AvisoLegal className="mt-6 max-w-3xl" />
-        <nav aria-label="Páginas legais" className="mt-4 flex flex-wrap gap-1 text-xs font-bold">
+        <nav aria-label="Concurso ANPD" className="mt-4 flex flex-wrap gap-x-4 text-xs font-bold">
+          <Link to="/concurso-anpd-2026" className="inline-flex min-h-11 items-center underline">
+            Resumo do edital ANPD 2026
+          </Link>
+          {ANPD_CARGOS.map((cargo) => (
+            <Link key={cargo.slug} to={cargo.rota} className="inline-flex min-h-11 items-center underline">
+              Apostila ANPD · Cargo {cargo.numero} – {cargo.nome}
+            </Link>
+          ))}
+        </nav>
+        <nav aria-label="Páginas legais" className="flex flex-wrap gap-1 text-xs font-bold">
           <Link to="/termos" className="inline-flex min-h-11 items-center pr-4 underline">
             Termos de uso
           </Link>

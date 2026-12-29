@@ -1,13 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { absoluteUrl, META_PIXEL_ID } from "@/config/launch";
+import { META_PIXEL_ID } from "@/config/launch";
+import { OUTRAS_PAGINAS_SEO, publicPageHead } from "@/config/seo";
 import { normalizePixelId, reopenCookieConsent } from "@/lib/tracking";
 import { CONTATO_PRIVACIDADE, CONTROLADOR, LegalPage, Section } from "@/components/legal-page";
 
 export const Route = createFileRoute("/privacidade")({
-  head: () => ({
-    meta: [{ title: "EditalExato · Política de privacidade" }],
-    links: [{ rel: "canonical", href: absoluteUrl("/privacidade") }],
-  }),
+  head: () => publicPageHead(OUTRAS_PAGINAS_SEO.privacidade),
   component: Privacidade,
 });
 

@@ -67,6 +67,7 @@ describe("SEO", () => {
   it("sitemap lista a home, os 4 cargos ANPD e as páginas legais", () => {
     assert.deepEqual(sitemapPaths(), [
       "/",
+      "/concurso-anpd-2026",
       "/anpd-dados-e-regulacao",
       "/anpd-direito",
       "/anpd-qualquer-formacao",
@@ -77,7 +78,7 @@ describe("SEO", () => {
     const xml = sitemapXml();
     assert.match(xml, /<loc>https:\/\/editalexato\.vercel\.app\/anpd-direito<\/loc>/);
     assert.match(xml, /<loc>https:\/\/editalexato\.vercel\.app\/anpd-tecnologia-da-informacao<\/loc>/);
-    assert.doesNotMatch(xml, new RegExp(["interno", "login", "api", "jan" + "dira"].join("|"), "i"));
+    assert.doesNotMatch(xml, new RegExp(["interno", "login", "painel", "api", "jan" + "dira"].join("|"), "i"));
   });
   it("robots libera o público, bloqueia interno e api e aponta o sitemap", () => {
     const txt = robotsTxt();

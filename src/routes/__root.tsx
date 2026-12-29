@@ -1,4 +1,4 @@
-import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
+import { createRootRoute, HeadContent, Link, Outlet, Scripts } from "@tanstack/react-router";
 import { AuthProvider } from "@/lib/auth/provider";
 import { PreviewHostBridge } from "@/components/preview-host-bridge";
 import appCss from "../styles.css?url";
@@ -35,6 +35,16 @@ export const Route = createRootRoute({
       { rel: "apple-touch-icon", href: "/__grok/icon-180.png" },
     ],
   }),
+  notFoundComponent: () => (
+    <main className="mx-auto w-full max-w-3xl px-5 py-16">
+      <h1 className="text-3xl font-bold uppercase">Página não encontrada</h1>
+      <p className="mt-4">O endereço pode ter mudado ou não existe.</p>
+      <div className="mt-6 flex flex-wrap gap-4 font-bold underline">
+        <Link to="/">Ir para o início</Link>
+        <Link to="/concurso-anpd-2026">Ver resumo do concurso ANPD 2026</Link>
+      </div>
+    </main>
+  ),
   component: () => (
     <html lang="pt-BR" suppressHydrationWarning>
       <head>

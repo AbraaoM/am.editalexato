@@ -1,9 +1,13 @@
+import { privatePageHead } from "@/config/seo";
 import { createFileRoute } from "@tanstack/react-router";
 import { GROK_PROVIDERS, authEnabled, signIn } from "@/lib/auth/client";
 import { EmailAuth } from "@/components/email-auth";
 import { Masthead, SiteFooter } from "@/components/site-frame";
 
-export const Route = createFileRoute("/login")({ component: Login });
+export const Route = createFileRoute("/login")({
+  head: () => privatePageHead("Entrar | EditalExato", "Acesso à área interna de publicação do EditalExato."),
+  component: Login,
+});
 
 function Login() {
   return (

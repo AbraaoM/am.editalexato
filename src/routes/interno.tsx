@@ -8,7 +8,16 @@ import { publishInterno } from "@/lib/catalog.functions";
 import { Masthead, SiteFooter } from "@/components/site-frame";
 
 export const Route = createFileRoute("/interno")({
-  head: () => ({ meta: [{ name: "robots", content: "noindex, nofollow" }] }),
+  head: () => ({
+    meta: [
+      { title: "Área interna | EditalExato" },
+      {
+        name: "description",
+        content: "Área interna de publicação e gerenciamento das apostilas do EditalExato.",
+      },
+      { name: "robots", content: "noindex, nofollow" },
+    ],
+  }),
   component: Interno,
 });
 

@@ -1,13 +1,13 @@
 import { ANPD_CARGOS } from "../config/anpd.ts";
 import { SITE_URL, absoluteUrl } from "../config/launch.ts";
 
-/** Páginas públicas que entram no sitemap. /interno, /login e /api ficam de fora. */
+/** Páginas públicas que entram no sitemap. /interno, /login, /painel e /api ficam de fora. */
 export function sitemapPaths(): string[] {
-  return ["/", ...ANPD_CARGOS.map((c) => c.rota), "/termos", "/privacidade"];
+  return ["/", "/concurso-anpd-2026", ...ANPD_CARGOS.map((c) => c.rota), "/termos", "/privacidade"];
 }
 
 /** Data da última alteração relevante das páginas públicas (AAAA-MM-DD). */
-export const SITEMAP_LASTMOD = "2026-12-23";
+export const SITEMAP_LASTMOD = "2026-12-29";
 
 export function sitemapXml(): string {
   const urls = sitemapPaths()
@@ -23,6 +23,7 @@ export function robotsTxt(): string {
     "Disallow: /interno",
     "Disallow: /login",
     "Disallow: /painel",
+    "Disallow: /api",
     "Disallow: /api/",
     "Disallow: /api/painel-kpis",
     "",

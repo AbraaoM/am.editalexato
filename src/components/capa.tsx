@@ -15,6 +15,7 @@ export function Capa({ cargo }: CapaProps) {
       alt={`Capa da apostila ANPD 2026/2027 · ${cargo.tituloCompleto}. Material independente, não oficial.`}
       className="aspect-square w-full max-w-[300px] border border-ink"
       loading="eager"
+      fetchPriority="high"
       decoding="async"
     />
   );
