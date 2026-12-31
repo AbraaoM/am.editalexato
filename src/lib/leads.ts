@@ -13,8 +13,11 @@ export type LeadInput = {
   source: string;
 };
 
+/** Resultado da validação. `consent` diz se a pessoa autorizou receber avisos por e-mail. */
+export type LeadChecked = LeadInput & { consent: boolean };
+
 export type LeadValidation =
-  | { ok: true; value: LeadInput; spam: false }
+  | { ok: true; value: LeadChecked; spam: false }
   | { ok: true; spam: true }
   | { ok: false; message: string };
 
@@ -36,14 +39,15 @@ export function validateLeadPayload(body: unknown): LeadValidation {
     return { ok: true, spam: true };
   }
 
-  if (typeof data.email !== "string") return { ok: false, message: "Informe um e-mail." };
-  const email = normalizeEmail(data.email);
-  if (!email) return { ok: false, message: "Informe um e-mail." };
-  if (email.length > EMAIL_MAX) return { ok: false, message: "O e-mail é longo demais." };
-  if (!EMAIL_RE.test(email)) return { ok: false, message: "Digite um e-mail válido." };
+  // A autorização para receber avisos é opcional: sem ela a amostra é liberada e nada é gravado.
+  const consent = data.consent === true;
 
-  if (data.consent !== true) {
-    return { ok: false, message: "Para receber os avisos, marque a autorização." };
+  const emailRaw = typeof data.email === "string" ? data.email : "";
+  const email = normalizeEmail(emailRaw);
+  if (consent || email) {
+    if (!email) return { ok: false, message: "Informe um e-mail." };
+    if (email.length > EMAIL_MAX) return { ok: false, message: "O e-mail é longo demais." };
+    if (!EMAIL_RE.test(email)) return { ok: false, message: "Digite um e-mail válido." };
   }
 
   if (typeof data.slug !== "string" || !data.slug || data.slug.length > SLUG_MAX || !isValidLeadSlug(data.slug)) {
@@ -59,7 +63,7 @@ export function validateLeadPayload(body: unknown): LeadValidation {
     source = s;
   }
 
-  return { ok: true, spam: false, value: { email, slug: data.slug, source } };
+  return { ok: true, spam: false, value: { email, slug: data.slug, source, consent } };
 }
 
 export type LeadStore = {
@@ -73,6 +77,7 @@ export const MSG = {
   criado: "Pronto. Sua amostra grátis em PDF está liberada abaixo.",
   repetido: "Este e-mail já está cadastrado. Sua amostra grátis em PDF está liberada abaixo.",
   indisponivel: "Não foi possível cadastrar agora. Tente de novo mais tarde.",
+  semCadastro: "Pronto. Sua amostra grátis em PDF está liberada abaixo. Seu e-mail não foi cadastrado para avisos.",
 } as const;
 
 export async function handleLead(body: unknown, store: LeadStore): Promise<LeadResult> {
@@ -80,6 +85,10 @@ export async function handleLead(body: unknown, store: LeadStore): Promise<LeadR
   if (!checked.ok) return { status: 400, body: { ok: false, message: checked.message } };
   // Robô: responde como sucesso, sem gravar nada.
   if (checked.spam) return { status: 200, body: { ok: true, message: MSG.criado, sampleUrl: AMOSTRA_PDF_URL } };
+  // Sem autorização para avisos: libera a amostra sem guardar o e-mail (LGPD: avisos só para quem autorizou).
+  if (!checked.value.consent) {
+    return { status: 200, body: { ok: true, message: MSG.semCadastro, sampleUrl: AMOSTRA_PDF_URL } };
+  }
   try {
     const inserted = await store.insert(checked.value);
     return inserted

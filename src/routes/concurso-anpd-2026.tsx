@@ -3,6 +3,10 @@ import { ArrowUpRight } from "lucide-react";
 import { ANPD_CARGOS, ANPD_CONCURSO } from "@/config/anpd";
 import { OUTRAS_PAGINAS_SEO, publicPageHead } from "@/config/seo";
 import { AvisoLegal, Masthead, SiteFooter } from "@/components/site-frame";
+import { BotaoHotmart } from "@/components/botao-hotmart";
+import { CupomAnpd15 } from "@/components/cupom-anpd15";
+import { FormOptin } from "@/components/form-optin";
+import { AMOSTRA_PDF_URL } from "@/config/launch";
 
 export const Route = createFileRoute("/concurso-anpd-2026")({
   head: () => publicPageHead(OUTRAS_PAGINAS_SEO.concurso),
@@ -89,19 +93,49 @@ function ConcursoAnpd() {
                       Apostila em PDF: {cargo.preco} · garantia de 7 dias
                     </p>
                   </div>
-                  <Link
-                    to={cargo.rota}
-                    className="mt-5 inline-flex min-h-12 w-full items-center justify-center gap-2 bg-accent px-5 text-center text-sm font-bold tracking-wide text-paper uppercase transition-colors duration-200 hover:bg-ink"
-                  >
-                    Ver apostila ANPD · Cargo {cargo.numero}
-                    <ArrowUpRight className="size-4 shrink-0" aria-hidden="true" />
-                  </Link>
+                  <CupomAnpd15 />
+                  <div className="mt-5 flex flex-col gap-3">
+                    <BotaoHotmart
+                      url={cargo.hotmartUrl}
+                      cargoSlug={cargo.slug}
+                      label={`Comprar apostila Cargo ${cargo.numero}`}
+                      posicao="meio"
+                      className="w-full"
+                    />
+                    <Link
+                      to={cargo.rota}
+                      className="inline-flex min-h-12 w-full items-center justify-center gap-2 border-2 border-ink bg-paper px-5 text-center text-sm font-bold tracking-wide text-ink uppercase transition-colors duration-200 hover:bg-ink hover:text-paper"
+                    >
+                      Ver apostila ANPD · Cargo {cargo.numero}
+                      <ArrowUpRight className="size-4 shrink-0" aria-hidden="true" />
+                    </Link>
+                  </div>
                 </article>
               ))}
             </div>
+            <p className="mt-6 text-sm leading-relaxed">
+              Quer ver antes?{" "}
+              <a
+                href="#avisos"
+                className="font-bold underline hover:text-accent"
+              >
+                Baixe a amostra grátis em PDF
+              </a>{" "}
+              ou{" "}
+              <a href={AMOSTRA_PDF_URL} target="_blank" rel="noopener noreferrer" className="font-bold underline hover:text-accent">
+                abra a amostra direto
+              </a>
+              .
+            </p>
             <div className="mt-8 border-l-4 border-accent bg-box px-5 py-4">
               <AvisoLegal className="font-bold text-ink" />
             </div>
+          </div>
+        </section>
+
+        <section className="border-t-2 border-ink">
+          <div className="mx-auto w-full max-w-5xl px-5 py-12">
+            <FormOptin slug="anpd-qualquer-formacao" source="concurso-anpd-2026" />
           </div>
         </section>
 

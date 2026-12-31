@@ -65,6 +65,7 @@ export function BotaoHotmart({
         sck: parsed.searchParams.get("sck") ?? "",
         path: window.location.pathname,
         utms,
+        referrer: typeof document !== "undefined" ? document.referrer : "",
       });
     } catch {
       // URL inesperada: não bloqueia a ida ao checkout.

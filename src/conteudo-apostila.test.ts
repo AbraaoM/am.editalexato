@@ -99,10 +99,10 @@ describe("conteúdo e prova nas páginas de cargo", () => {
 
     it(`Cargo ${cargo.numero}: preserva preço, CTAs, garantia, H1 e aviso`, async () => {
       const html = await renderCargo(cargo);
-      assert.ok(
-        !/\bDe R\$|R\$\s*\d+,\d{2}\s*por|cupom/i.test(texto(html)),
-        "preço de/por ou cupom",
-      );
+      // Cupom ANPD15 aprovado em 30/12/2026: precisa aparecer, com preço com cupom e validade.
+      assert.ok(texto(html).includes("Cupom ANPD15"), "cupom ANPD15 ausente");
+      assert.ok(texto(html).includes("R$ 41,65"), "preço com cupom ausente");
+      assert.ok(texto(html).includes("11/01/2027"), "validade do cupom ausente");
       for (const pos of ["topo", "meio", "fim"]) {
         const tag = new RegExp(`<a[^>]*data-cta-position="${pos}"[^>]*>`).exec(html)?.[0] ?? "";
         assert.ok(tag.includes(`href="${cargo.hotmartUrl}"`), `${pos}: ${tag}`);

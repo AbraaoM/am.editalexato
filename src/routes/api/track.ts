@@ -14,8 +14,15 @@ async function post(request: Request): Promise<Response> {
   }
   const record = parseTrackPayload(body);
   if (!record) return Response.json({ ok: false }, { status: 400 });
-  // Log estruturado (sem dados pessoais). Sem gravação em banco.
+  // Log estruturado (sem dados pessoais).
   console.log(JSON.stringify(record));
+  try {
+    const { saveCheckoutClick } = await import("@/lib/track.server");
+    await saveCheckoutClick(record);
+  } catch (error) {
+    // Falha de gravação não pode afetar a ida ao checkout.
+    console.error("[track] falha ao gravar checkout_click", error instanceof Error ? error.message : error);
+  }
   return new Response(null, { status: 204, headers: { "cache-control": "no-store" } });
 }
 

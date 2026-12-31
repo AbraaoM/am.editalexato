@@ -73,7 +73,7 @@ function Privacidade() {
             do Google ficam desativados.
           </li>
           <li>
-            <span className="font-bold">Meta Pixel</span>, da Meta (Facebook e Instagram)
+            <span className="font-bold">Meta Pixel</span>, da Meta
             {PIXEL_ATIVO ? "" : " (ainda não ativado)"}: só é carregado depois que você clica em
             "Aceitar" no aviso de cookies. Registra as páginas visitadas, a visualização das páginas
             dos cargos, a solicitação da amostra grátis e os cliques nos botões de compra. A Meta

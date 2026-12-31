@@ -41,10 +41,23 @@ describe("validação do opt-in", () => {
     const email = "a".repeat(250) + "@exemplo.com";
     assert.equal(validateLeadPayload({ email, consent: true, slug: "anpd-direito" }).ok, false);
   });
-  it("exige consentimento explícito true", () => {
+  it("consentimento é opcional: sem ele a amostra é liberada e nada é gravado", async () => {
     for (const consent of [undefined, false, "true", 1]) {
-      assert.equal(validateLeadPayload({ email: "a@exemplo.com", consent, slug: "anpd-direito" }).ok, false);
+      const v = validateLeadPayload({ email: "a@exemplo.com", consent, slug: "anpd-direito" });
+      assert.equal(v.ok, true);
+      assert.equal(v.ok && !v.spam && v.value.consent, false);
     }
+    const store = memoria();
+    const r = await handleLead({ slug: "anpd-direito" }, store);
+    assert.equal(r.status, 200);
+    assert.equal(r.body.ok, true);
+    assert.ok(r.body.sampleUrl);
+    assert.equal(store.rows.length, 0);
+    const r2 = await handleLead({ email: "a@exemplo.com", consent: false, slug: "anpd-direito" }, store);
+    assert.equal(r2.body.ok, true);
+    assert.equal(store.rows.length, 0);
+    const r3 = await handleLead({ email: "invalido", consent: false, slug: "anpd-direito" }, store);
+    assert.equal(r3.status, 400);
   });
   it("recusa slug inexistente", () => {
     assert.equal(validateLeadPayload({ email: "a@exemplo.com", consent: true, slug: "outro" }).ok, false);

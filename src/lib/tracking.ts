@@ -208,6 +208,8 @@ export type CheckoutClick = {
   utms: UtmParams;
   /** Posição do botão clicado (topo, meio, fim, barra-mobile), quando informada. */
   posicao?: string;
+  /** document.referrer; o servidor guarda só origem + caminho. */
+  referrer?: string;
 };
 
 /** Envia o clique de checkout para /api/track (log estruturado no servidor). Nunca lança erro. */

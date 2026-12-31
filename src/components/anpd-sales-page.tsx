@@ -19,6 +19,7 @@ import { cargoFaq, cargoH1 } from "@/config/seo";
 import { SLOGAN } from "@/data/catalog";
 import { BotaoHotmart } from "@/components/botao-hotmart";
 import { Capa } from "@/components/capa";
+import { CupomAnpd15 } from "@/components/cupom-anpd15";
 import { FormOptin } from "@/components/form-optin";
 import { AvisoLegal, Masthead, SiteFooter } from "@/components/site-frame";
 
@@ -72,7 +73,7 @@ function ListaMaterias({
  * Conhecimentos Básicos comuns aos 4 cargos e questões comentadas do Cargo 3.
  */
 function descricaoAmostra(): string {
-  return `Amostra grátis: ${AMOSTRA_CONTEUDO}. Informe seu e-mail e marque a autorização: o download do PDF é liberado na hora, aqui mesmo. Você também passa a receber avisos sobre retificações do Edital nº 1/2026 da ANPD e novos editais.`;
+  return `Amostra grátis: ${AMOSTRA_CONTEUDO}. O download do PDF é liberado na hora, aqui mesmo, sem cadastro. Se quiser receber avisos sobre retificações do Edital nº 1/2026 da ANPD e novos editais, informe seu e-mail e marque a autorização (opcional).`;
 }
 
 /** Último dia de inscrição, lido do período oficial em ANPD_CONCURSO.inscricoes. */
@@ -110,6 +111,7 @@ export function BlocoCompraRepetido({ cargo, posicao }: { cargo: AnpdCargo; posi
             <p className="text-2xl font-bold tabular-nums">{cargo.preco}</p>
             <GarantiaSeteDias />
           </div>
+          <CupomAnpd15 />
           <p className="mt-2 text-xs font-bold text-ink">{FRASE_ENTREGA}</p>
           <p className="mt-1 text-xs font-bold text-ink">{FRASE_POS_EDITAL}</p>
           <p className="mt-1 text-xs text-muted">Material independente, não oficial.</p>
@@ -249,7 +251,7 @@ export function BarraCompraMobile({ cargo }: { cargo: AnpdCargo }) {
             <p className="text-lg leading-tight font-bold tabular-nums">{cargo.preco}</p>
             <GarantiaSeteDias className="px-1.5 py-0 text-[10px]" />
           </div>
-          <p className="text-[11px] leading-tight text-muted">PDF imediato</p>
+          <CupomAnpd15 compact />
         </div>
         <BotaoHotmart
           url={cargo.hotmartUrl}
@@ -371,6 +373,7 @@ export function AnpdSalesPage({ cargo }: { cargo: AnpdCargo }) {
                     <p className="text-2xl font-bold tabular-nums">{cargo.preco}</p>
                     <GarantiaSeteDias />
                   </div>
+                  <CupomAnpd15 />
                   <ul className="mt-3 space-y-1 text-xs font-bold text-ink" data-testid="condicoes-compra">
                     <li>{FRASE_ENTREGA}</li>
                     <li>{FRASE_POS_EDITAL}</li>

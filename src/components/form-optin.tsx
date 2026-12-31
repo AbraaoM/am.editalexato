@@ -29,7 +29,7 @@ export function FormOptin({
   slug,
   source = "pagina-anpd",
   heading = "Baixe a amostra grátis em PDF",
-  description = "Amostra grátis: Conhecimentos Básicos comuns aos 4 cargos + questões comentadas do Cargo 3. Informe seu e-mail e marque a autorização: o download do PDF é liberado na hora, aqui mesmo. Você também passa a receber avisos sobre retificações do Edital nº 1/2026 da ANPD e novos editais.",
+  description = "Amostra grátis: Conhecimentos Básicos comuns aos 4 cargos + questões comentadas do Cargo 3. O download do PDF é liberado na hora, aqui mesmo, sem cadastro. Se quiser receber avisos sobre retificações do Edital nº 1/2026 da ANPD e novos editais, informe seu e-mail e marque a autorização (opcional).",
 }: FormOptinProps) {
   const emailId = useId();
   const consentId = useId();
@@ -122,13 +122,12 @@ export function FormOptin({
 
           <div>
             <label htmlFor={emailId} className="block text-xs font-bold tracking-wide uppercase">
-              Seu e-mail
+              Seu e-mail (opcional)
             </label>
             <input
               id={emailId}
               name="email"
               type="email"
-              required
               autoComplete="email"
               inputMode="email"
               placeholder="voce@exemplo.com.br"
@@ -148,8 +147,8 @@ export function FormOptin({
               className="mt-1 size-5 shrink-0 border-2 border-ink accent-accent"
             />
             <span>
-              Autorizo o EditalExato a enviar avisos sobre retificações do edital da ANPD e novos editais para este
-              e-mail. Posso cancelar quando quiser.{" "}
+              (Opcional) Autorizo o EditalExato a enviar avisos sobre retificações do edital da ANPD e novos editais
+              para este e-mail. Sem essa autorização, seu e-mail não é guardado. Posso cancelar quando quiser.{" "}
               <Link to="/privacidade" className="font-bold underline">
                 Política de privacidade
               </Link>
